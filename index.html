@@ -299,7 +299,7 @@ if (MODE === 'pick') {
   Array.prototype.forEach.call(document.querySelectorAll('.pick'), function (b) { b.onclick = function () { ls('tm_role', b.dataset.role); location.reload(); }; });
 } else {
   $('swR').hidden = false;
-  $('swR').onclick = function () { if ($('swR').dataset.c !== '1') { $('swR').dataset.c = '1'; $('swR').textContent = 'متأكد؟'; return; } ['tm_role', 'tm_sp', 'tm_op', 'tm_ap'].forEach(lsDel); location.reload(); };
+  $('swR').onclick = function () { if ($('swR').dataset.c !== '1') { $('swR').dataset.c = '1'; $('swR').textContent = 'متأكد؟'; return; } ['tm_role', 'tm_sp', 'tm_op', 'tm_ap', 'tm_as'].forEach(lsDel); location.reload(); };
 }
 
 /* ================= الطالب ================= */
@@ -467,7 +467,7 @@ if (MODE === 'admin') {
     var r = google.script.run.withSuccessHandler(function (x) { if (ok) ok(x); }).withFailureHandler(function (e) { toast('❌ ' + e.message, 1); });
     r[fn].apply(r, [AP].concat(args || []));
   }
-  function apply(s) { S = s; DEADLINE = Date.now() + s.session.left; render(); }
+  function apply(s) { S = s; DEADLINE = Date.now() + s.session.left; render(); try { localStorage.setItem('tm_as', JSON.stringify(s)); } catch (e) {} }
   function render() {
     var l = S.list, p = l.filter(function (x) { return x.a; }).length, xx = l.filter(function (x) { return !x.a && x.exc; }).length;
     $('aP').textContent = p; $('aX').textContent = xx; $('aA').textContent = l.length - p - xx; $('aT').textContent = l.length;
@@ -597,7 +597,11 @@ if (MODE === 'admin') {
     google.script.run.withSuccessHandler(function (s) { ls('tm_ap', AP); $('adMsg').textContent = ''; $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; apply(s); setInterval(load, 10000); })
       .withFailureHandler(function (e) { if (bad_(e.message)) lsDel('tm_ap'); $('adMsg').textContent = '❌ ' + e.message; }).adminState(AP);
   };
-  if (ls('tm_ap')) { $('adPin').value = ls('tm_ap'); $('adBtn').onclick(); }
+  if (ls('tm_ap')) {
+    $('adPin').value = ls('tm_ap');
+    try { var c0 = JSON.parse(ls('tm_as') || 'null'); if (c0 && c0.session) { c0.session.open = false; c0.session.left = 0; $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; S = c0; DEADLINE = 0; render(); toast('⏳ بيحدّث…'); } } catch (e) {}
+    $('adBtn').onclick();
+  }
   setInterval(function () { if (S) renderSess(); }, 1000);
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
     b.onclick = function () {
