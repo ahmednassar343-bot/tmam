@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مسح التمام — التربية العسكرية</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ec;color:#1b1f14;font:16px/1.55 Tahoma,Arial,sans-serif}
+header{background:#3d4a2a;color:#f3efdc;padding:14px 12px;text-align:center}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.9}
+.role{display:inline-block;margin-top:7px;padding:2px 16px;border-radius:20px;background:#e6dfc6;color:#3d4a2a;font-weight:bold;font-size:14px}
+.wrap{max-width:560px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid #ddd8c4;border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:16px;color:#3d4a2a}
+label{display:block;font-weight:bold;margin:10px 0 6px}
+input,select{width:100%;padding:12px;font-size:17px;border:2px solid #cfc8ad;border-radius:10px;text-align:center;background:#fff;font-family:inherit}
+button{width:100%;margin-top:10px;padding:13px;font-size:17px;font-weight:bold;border:0;border-radius:12px;background:#3d4a2a;color:#fff;font-family:inherit;cursor:pointer}
+button.alt{background:#e6dfc6;color:#1b1f14}button.red{background:#c0392b}button.sm{width:auto;margin:0;padding:7px 12px;font-size:14px;border-radius:9px}
+.row{display:flex;gap:8px;align-items:stretch}.row>*{flex:1;margin-top:0}
+.msg{margin-top:10px;font-weight:bold;text-align:center}
+.res{border-radius:14px;padding:16px;text-align:center;color:#fff;margin-bottom:12px;background:#9aa08a}
+.res b{display:block;font-size:23px;line-height:1.3}
+.ok{background:#1f8a4c!important}.warn{background:#c98a00!important}.bad{background:#c0392b!important}
+#qr{background:#fff;padding:16px;border:5px solid #3d4a2a;border-radius:16px;width:270px;height:270px;margin:0 auto}
+#qr img,#qr canvas{width:228px!important;height:228px!important;display:block}
+.center{text-align:center}
+.bar{height:8px;background:#e6dfc6;border-radius:8px;overflow:hidden;width:270px;margin:12px auto 0}.bar i{display:block;height:100%;background:#3d4a2a}
+#reader{width:100%;border-radius:12px;overflow:hidden;background:#222;min-height:60px}
+.stats{display:flex;gap:8px;text-align:center}.stats div{flex:1;background:#f6f4ec;border-radius:10px;padding:8px 4px;font-size:14px}.stats b{display:block;font-size:26px}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:bold}
+.pOk{background:#d8f0e0;color:#155c33}.pNo{background:#f6dcd8;color:#8a261b}.pMid{background:#fbecc7;color:#7a5300}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:#3d4a2a;padding:0 8px 8px;position:sticky;top:0;z-index:5}
+.tabs{flex-wrap:wrap}.tabs button{flex:1 0 23%;width:auto;margin:0;padding:8px 2px;font-size:13px;border-radius:10px;background:#56653c;color:#f3efdc;white-space:nowrap}
+.hist td,.hist th{padding:6px 3px;border-bottom:1px solid #eee;font-size:13px;text-align:right}.hist{width:100%;border-collapse:collapse}
+.done{opacity:.45}
+.tabs button.on{background:#f6f4ec;color:#1b1f14}
+.sess{border-radius:14px;padding:16px;text-align:center;color:#fff}
+.sess b{display:block;font-size:24px}.sess.on{background:#1f8a4c}.sess.off{background:#6b6f63}
+.li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eee}
+.li .n{flex:1;min-width:0}.li .n small{display:block;color:#777;font-size:12px}
+.alertI{padding:8px 0;border-bottom:1px solid #eee;font-size:14px}.alertI b{color:#c0392b}
+.note{font-size:13px;color:#6b6f63;margin:6px 0 0}
+.block{background:#c0392b;color:#fff;border-radius:14px;padding:18px;text-align:center;font-weight:bold}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">التمام</h1><p>إدارة التربية العسكرية — جامعة بني سويف</p><div id="crsTop" class="note" style="color:#f3efdc;font-weight:bold;margin:4px 0 0" hidden></div><span class="role" id="role"></span></header>
+<nav class="tabs" id="tabs" hidden>
+  <button data-t="tNow" class="on">⏱️ التمام</button><button data-t="tList">📋 الكشف</button><button data-t="tStud">🎓 الطلبة</button><button data-t="tCrs">📚 الدورات</button><button data-t="tExc">📝 حالات</button><button data-t="tStaff">👮 الحسابات</button><button data-t="tAlerts">🚨 تنبيهات<span id="alCnt"></span></button><button data-t="tSet">⚙️ إعدادات</button>
+</nav>
+<div class="wrap">
+
+<!-- ================= الطالب ================= -->
+<div id="vStudent" hidden>
+  <div class="card" id="stReg">
+    <label for="nid">اكتب رقمك القومي (مرة واحدة بس)</label>
+    <input id="nid" inputmode="numeric" maxlength="14" placeholder="14 رقم">
+    <button id="regBtn">إظهار الكود بتاعي</button>
+    <div class="msg" id="regMsg"></div>
+  </div>
+  <div class="card center" id="stQR" hidden>
+    <div id="stName" style="font-size:22px;font-weight:bold;margin-bottom:10px"></div>
+    <div id="qr"></div>
+    <div class="bar"><i id="barI"></i></div>
+    <p style="font-size:14px;color:#646a58">امسك الموبايل جنب وشّك قدام المشرف وعلّي إضاءة الشاشة.<br>الكود بيتغيّر لوحده، وصورة الشاشة مش هتشتغل.</p>
+  </div>
+</div>
+
+<!-- ================= المشرف ================= -->
+<div id="vStaff" hidden>
+  <div class="card" id="sfLogin">
+    <label for="sfName">اسم المشرف</label><input id="sfName">
+    <label for="sfPin">كلمة السر</label><input id="sfPin" type="password" inputmode="numeric">
+    <button id="sfBtn">دخول</button>
+    <div class="msg" id="sfMsg"></div>
+  </div>
+  <div id="sfMain" hidden>
+    <div id="conn" style="text-align:center;font-weight:bold;font-size:14px;margin-bottom:8px">🟢 متصل بالسيرفر</div>
+    <div class="block" id="locBlock" hidden>📍 افتح تحديد الموقع (GPS) في الموبايل واسمح للصفحة تستخدمه، وبعدين حدّث الصفحة.</div>
+    <div class="block" id="closedBlock" hidden style="background:#6b6f63">🔒 التمام مقفول — مستني المدير يفتحه</div>
+    <div id="sfScan">
+      <div class="res" id="res"><b>وجّه الكاميرا على كود الطالب</b></div>
+      <div id="reader"></div>
+      <div id="camFail" hidden class="card"><p>الكاميرا المباشرة مش شغّالة على الموبايل ده، استخدم التصوير:</p><input type="file" id="snap" accept="image/*" capture="environment"></div>
+    </div>
+    <div class="card"><div class="stats"><div><b id="sfCnt">0</b>حاضر النهارده</div><div><b id="myCnt">0</b>سجّلتهم أنا</div><div><b id="sfLeft">—</b>باقي</div></div>
+      <p class="note" id="locNote"></p></div>
+  </div>
+</div>
+
+<!-- ================= موظفة المنظومة ================= -->
+<div id="vOffice" hidden>
+  <div class="card" id="ofLogin">
+    <label for="ofName">الاسم</label><input id="ofName">
+    <label for="ofPin">كلمة السر</label><input id="ofPin" type="password" inputmode="numeric">
+    <button id="ofBtn">دخول</button>
+    <div class="msg" id="ofMsg"></div>
+  </div>
+  <div id="ofMain" hidden>
+    <div class="card">
+      <input type="date" id="ofD">
+      <div class="row" style="margin-top:8px"><button class="alt sm" data-of="حاضر">الحاضرين</button><button class="alt sm" data-of="غائب">الغايبين</button><button class="alt sm" data-of="حالة خاصة">حالات خاصة</button><button class="alt sm" data-of="all">الكل</button></div>
+      <div class="row" style="margin-top:8px"><button class="alt sm" data-os="n">ترتيب بالاسم</button><button class="alt sm" data-os="id">ترتيب بالرقم القومي</button></div>
+      <div class="stats" style="margin-top:10px"><div><b id="ofDone">0</b>اتدخّل</div><div><b id="ofLeft">0</b>فاضل</div></div>
+      <p class="note" id="ofInfo"></p>
+    </div>
+    <div class="card"><div id="ofList"></div></div>
+  </div>
+</div>
+
+<!-- ================= المدير ================= -->
+<div id="vAdmin" hidden>
+  <div class="card" id="adLogin">
+    <input id="adPin" type="password" inputmode="numeric" placeholder="كلمة سر المدير">
+    <button id="adBtn">دخول</button>
+    <div class="msg" id="adMsg"></div>
+  </div>
+  <div id="adPanel" hidden>
+    <div class="msg" id="toast" style="margin:0 0 10px"></div>
+
+    <!-- التمام الآن -->
+    <section id="tNow">
+      <div class="sess off" id="sessBox"><b id="sessT">التمام مقفول</b><span id="sessS">المشرفين مش هيقدروا يمسحوا</span></div>
+      <div class="card" style="margin-top:12px">
+        <div class="row"><select id="mins"><option value="10">10 دقايق</option><option value="15">15 دقيقة</option><option value="20" selected>20 دقيقة</option><option value="30">30 دقيقة</option><option value="45">45 دقيقة</option></select>
+        <button id="openB">▶ افتح التمام</button></div>
+        <button class="red" id="closeB">■ اقفل التمام دلوقتي</button>
+      </div>
+      <div class="card"><div class="stats"><div><b id="aP">0</b>حاضر</div><div><b id="aX">0</b>حالة خاصة</div><div><b id="aA">0</b>غايب</div><div><b id="aT">0</b>الكشف</div></div>
+        <p class="note" id="aEnt"></p></div>
+      <div class="card"><h3>🟢 سجل المسح المباشر</h3><div id="feed" style="max-height:260px;overflow:auto"></div></div>
+      <div class="card"><h3>🔢 مطابقة العدّاد</h3>
+        <div class="row"><input id="clk" type="number" inputmode="numeric" placeholder="رقم العدّاد على الباب"><button id="clkB" class="sm" style="flex:0 0 auto">مطابقة</button></div>
+        <div class="msg" id="clkMsg"></div></div>
+      <div class="card"><h3>🎲 نداء عشوائي</h3>
+        <div class="row"><button class="alt" data-r="5">5 أسماء</button><button class="alt" data-r="10">10</button><button class="alt" data-r="15">15</button></div>
+        <ol id="randL" style="margin:10px 0 0;font-weight:bold"></ol></div>
+      <div class="card"><h3>📄 ملف التمام اليومي</h3>
+        <input type="date" id="expD">
+        <button id="expB">إصدار ملف التمام (Excel + طباعة للدفتر)</button>
+        <div id="expOut" class="msg"></div>
+        <button class="alt" id="blankB">🖨️ كشف ورقي فاضي (لو النت وقع)</button>
+        <div id="blankOut" class="msg"></div></div>
+    </section>
+
+    <!-- الكشف -->
+    <section id="tList" hidden>
+      <div class="card"><h3>🔎 سجل طالب بالرقم القومي</h3>
+        <div class="row"><input id="hN" inputmode="numeric" placeholder="الرقم القومي"><button id="hB" class="sm" style="flex:0 0 auto">عرض</button></div>
+        <div id="hOut"></div></div>
+      <div class="card">
+        <input id="q" placeholder="🔍 دوّر بالاسم أو الرقم القومي">
+        <div class="row" style="margin-top:8px"><button class="alt sm" data-f="all">الكل</button><button class="alt sm" data-f="p">الحاضر</button><button class="alt sm" data-f="a">الغايب</button></div>
+        <div id="lst"></div>
+      </div>
+    </section>
+
+    <!-- الطلبة -->
+    <section id="tStud" hidden>
+      <div class="card"><h3>➕ إضافة طالب للدورة الحالية</h3>
+        <input id="asId" inputmode="numeric" maxlength="14" placeholder="الرقم القومي (14 رقم)">
+        <input id="asNm" placeholder="الاسم" style="margin-top:8px">
+        <select id="asG" style="margin-top:8px"><option>طالب</option><option>طالبة</option></select>
+        <button id="asB">إضافة</button></div>
+      <div class="card"><h3>📥 رفع كشف الدورة</h3>
+        <p class="note">افتح كشف Excel، وحدّد عمودين: الرقم القومي ثم الاسم (ولو فيه عمود النوع يبقى تالت)، وانسخهم والصقهم هنا.</p>
+        <textarea id="impT" rows="5" style="width:100%;border:2px solid #cfc8ad;border-radius:10px;padding:8px;font:14px Tahoma;margin-top:8px"></textarea>
+        <select id="impG" style="margin-top:8px"><option value="طالب">النوع لو مش مكتوب: طالب</option><option value="طالبة">النوع لو مش مكتوب: طالبة</option></select>
+        <button id="impB">رفع الكشف</button><div class="msg" id="impMsg"></div></div>
+      <div class="card"><h3>طلبة الدورة الحالية <span id="stCount"></span></h3><input id="sq" placeholder="🔍 دوّر"><div id="studL"></div></div>
+    </section>
+
+    <!-- الدورات -->
+    <section id="tCrs" hidden>
+      <div class="card"><h3>📚 الدورات</h3><div id="crsL"></div><p class="note">التمام والكشف والملفات بتشتغل على الدورة الحالية بس. اقفل التمام قبل ما تغيّر الدورة.</p></div>
+      <div class="card"><h3>➕ دورة جديدة</h3><input id="ncN" placeholder="مثلاً: دورة 275 ذكور"><button id="ncB">إنشاء الدورة وتشغيلها</button></div>
+    </section>
+
+    <!-- حالات خاصة -->
+    <section id="tExc" hidden>
+      <div class="card"><h3>➕ إضافة حالة خاصة</h3>
+        <input id="xN" inputmode="numeric" placeholder="الرقم القومي">
+        <select id="xT" style="margin-top:8px"><option>عذر مرضي</option><option>مأمورية / ظرف رسمي</option><option>استثناء بقرار المدير</option></select>
+        <div class="row" style="margin-top:8px"><div><label style="margin-top:0">من</label><input type="date" id="xF"></div><div><label style="margin-top:0">إلى</label><input type="date" id="xTo"></div></div>
+        <select id="xS" style="margin-top:8px"><option>واتساب</option><option>تليفون</option><option>خطاب رسمي</option><option>مقابلة شخصية</option><option>أخرى</option></select>
+        <input id="xNote" placeholder="مين اللي كلّمك / ملاحظات" style="margin-top:8px">
+        <button id="xB">إضافة</button>
+        <p class="note">الحالة الخاصة بتظهر في الكشف "حالة خاصة" مش "حاضر"، وبتفضل معلّقة لحد ما توافق أو ترفض في آخر الدورة.</p></div>
+      <div class="card"><h3>الحالات</h3>
+        <div class="row"><button class="alt sm" data-xf="معلّق">معلّقة</button><button class="alt sm" data-xf="موافق">موافق</button><button class="alt sm" data-xf="مرفوض">مرفوض</button><button class="alt sm" data-xf="all">الكل</button></div>
+        <div id="xL"></div></div>
+    </section>
+
+    <!-- الحسابات -->
+    <section id="tStaff" hidden>
+      <div class="card"><h3>👮 المشرفين</h3><div id="stf"></div></div>
+      <div class="card"><h3>💻 موظفي المنظومة</h3><div id="ofc"></div></div>
+      <div class="card"><h3>➕ إضافة حساب</h3>
+        <select id="nsK"><option value="staff">مشرف تمام</option><option value="office">موظف/ة منظومة</option></select>
+        <input id="nsN" placeholder="الاسم" style="margin-top:8px"><input id="nsP" type="number" inputmode="numeric" placeholder="كلمة السر (4 أرقام)" style="margin-top:8px">
+        <button id="nsB">إضافة</button></div>
+    </section>
+
+    <!-- التنبيهات -->
+    <section id="tAlerts" hidden>
+      <div class="card"><h3>🚨 تنبيهات النهارده</h3><div id="alL"></div></div>
+      <div class="card"><h3>جلسات التمام النهارده</h3><div id="sessL"></div></div>
+    </section>
+
+    <!-- الإعدادات -->
+    <section id="tSet" hidden>
+      <div class="card"><h3>📍 موقع الجامعة</h3>
+        <div id="geoNow" class="note"></div>
+        <button id="geoB">حدّد موقع الجامعة من مكاني دلوقتي</button>
+        <label>المسافة المسموحة حوالين الموقع (متر)</label><input id="rad" type="number" inputmode="numeric">
+        <label><input type="checkbox" id="reqLoc" style="width:auto"> إلزام المشرف بتشغيل الموقع</label>
+        <label>صورة مع كل مسح</label>
+        <select id="pho"><option value="none">بدون صور</option><option value="boys">الطلبة بس</option><option value="all">الطلبة والطالبات</option></select>
+        <button id="cfgB">حفظ الإعدادات</button></div>
+      <div class="card"><h3>📱 موبايلات الطلبة</h3>
+        <input id="unN" inputmode="numeric" placeholder="رقم قومي لطالب غيّر موبايله"><button class="alt" id="unB">فك ربط الموبايل</button>
+        <button class="alt" id="rsB">مسح ربط كل الموبايلات (دورة جديدة)</button><button class="red" id="rsY" hidden>اضغط تاني للتأكيد</button></div>
+      <div class="card"><h3>🔑 كلمة سر المدير</h3>
+        <input id="npin" type="password" inputmode="numeric" placeholder="كلمة السر الجديدة"><button class="alt" id="npB">تغيير</button></div>
+      <div class="card center"><a id="sheetA" href="#" target="_blank" style="color:#3d4a2a;font-weight:bold">📊 افتح الشيت الكامل</a></div>
+    </section>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbzi9vlkN-opqKWmr2-xVLohEOfBJUnk1akkhXipKWifXF34uOcNhUZlPmiDHH9xn3GZ6A/exec';
+function gsRun() {
+  var ok = null, fail = null, o = {
+    withSuccessHandler: function (f) { ok = f; return o; },
+    withFailureHandler: function (f) { fail = f; return o; }
+  };
+  ['staffLogin', 'staffStatus', 'scan', 'serverNow'].forEach(function (n) {
+    o[n] = function () {
+      var args = Array.prototype.slice.call(arguments);
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: n, args: args }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j.err) { if (fail) fail(new Error(j.err)); } else if (ok) ok(j.r); })
+        .catch(function (e) { if (fail) fail(e); });
+    };
+  });
+  return o;
+}
+var google = { script: {} };
+Object.defineProperty(google.script, 'run', { get: gsRun });
+</script>
+<script>
+var MODE = 'staff', WIN = 30000, CFGD = false;
+function $(id) { return document.getElementById(id); }
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function sig(key, s) {
+  var str = key + '|' + s + '|' + key, a = 2166136261, b = 5381;
+  for (var i = 0; i < str.length; i++) { var c = str.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 1540483477); }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+function toEn(s) { return String(s).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
+function devId() { var d = ls('tm_dev'); if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); ls('tm_dev', d); } return d; }
+function mmss(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+
+/* ================= الطالب ================= */
+if (MODE === 'student') {
+  $('vStudent').hidden = false; $('ttl').textContent = 'كود التمام'; $('role').textContent = 'طالب';
+  var dev = devId(), qr = null, lastT = -1, OFF = Number(ls('tm_off') || 0);
+  function syncClock() {
+    var t0 = Date.now();
+    google.script.run.withSuccessHandler(function (ns) {
+      if (typeof ns !== 'number') return; var t1 = Date.now(); OFF = ns - (t0 + t1) / 2; ls('tm_off', String(OFF)); lastT = -1;
+    }).serverNow();
+  }
+  syncClock(); setInterval(syncClock, 120000);
+  function showQR(nid, key, name) {
+    $('stReg').hidden = true; $('stQR').hidden = false; $('stName').textContent = name;
+    setInterval(function () {
+      var now = Date.now() + OFF, t = Math.floor(now / WIN);
+      if (t !== lastT) {
+        lastT = t; var text = 'TM|' + nid + '|' + t + '|' + sig(key, nid + '|' + t);
+        if (!qr) qr = new QRCode($('qr'), { text: text, width: 228, height: 228, correctLevel: QRCode.CorrectLevel.M });
+        else { qr.clear(); qr.makeCode(text); }
+      }
+      $('barI').style.width = (100 - (now % WIN) / WIN * 100) + '%';
+    }, 250);
+  }
+  var sv = ls('tm_me');
+  if (sv) { try { var o = JSON.parse(sv); showQR(o.nid, o.key, o.name); } catch (e) {} }
+  $('regBtn').onclick = function () {
+    var nid = toEn($('nid').value).replace(/\D/g, ''); $('regMsg').textContent = 'لحظة…';
+    google.script.run.withSuccessHandler(function (r) {
+      if (!r.ok) { $('regMsg').textContent = '❌ ' + r.msg; return; }
+      ls('tm_me', JSON.stringify({ nid: nid, key: r.key, name: r.name })); showQR(nid, r.key, r.name);
+    }).withFailureHandler(function () { $('regMsg').textContent = '❌ النت ضعيف، جرّب تاني'; }).studentRegister(nid, dev);
+  };
+}
+
+/* ================= المشرف ================= */
+if (MODE === 'staff') {
+  $('vStaff').hidden = false; $('ttl').textContent = 'مسح التمام'; $('role').textContent = 'مشرف';
+  var SN = '', SP = '', DEV = devId(), busy = false, lastWho = '', lastAt = 0, mine = 0, actx = null;
+  var LOC = null, NEEDLOC = true, PHOTOS = 'boys', OPEN = false, DEADLINE = 0, camOn = false;
+  $('sfName').value = ls('tm_sn') || '';
+  function beep(ok) {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); var o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = ok ? 1200 : 300; o.connect(g); g.connect(actx.destination); g.gain.value = .3; o.start(); o.stop(actx.currentTime + (ok ? .12 : .4)); } catch (e) {}
+    try { navigator.vibrate && navigator.vibrate(ok ? 80 : [80, 60, 80]); } catch (e) {}
+  }
+  function show(st, title, sub) { var r = $('res'); r.className = 'res ' + st; r.innerHTML = ''; var b = document.createElement('b'); b.textContent = title; r.appendChild(b); if (sub) r.appendChild(document.createTextNode(sub)); }
+  function snapPhoto() {
+    if (PHOTOS === 'none') return '';
+    try { var v = document.querySelector('#reader video'); if (!v || !v.videoWidth) return '';
+      var w = 360, h = Math.round(v.videoHeight * w / v.videoWidth), c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(v, 0, 0, w, h); return c.toDataURL('image/jpeg', 0.6).split(',')[1]; } catch (e) { return ''; }
+  }
+  function refreshGate() {
+    var locBad = NEEDLOC && !LOC;
+    $('locBlock').hidden = !locBad; $('closedBlock').hidden = locBad || OPEN;
+    $('sfScan').hidden = locBad || !OPEN;
+    if (!locBad && OPEN && !camOn) startCam();
+  }
+  function handle(text) {
+    var now = Date.now(), who = String(text).split('|')[1] || text;
+    if (busy || (who === lastWho && now - lastAt < 6000)) return;
+    busy = true; lastWho = who; lastAt = now; show('', '⏳ …');
+    google.script.run.withSuccessHandler(function (r) {
+      busy = false;
+      conn(true);
+      if (r.st === 'ok') { mine++; $('myCnt').textContent = mine; $('sfCnt').textContent = r.count; show('ok', '✅ ' + r.name, 'حاضر'); beep(true); }
+      else if (r.st === 'warn') { show('warn', '⚠️ ' + (r.name || ''), r.msg); beep(false); }
+      else { show('bad', '❌ ' + r.msg); beep(false); lastWho = ''; }
+    }).withFailureHandler(function () { busy = false; lastWho = ''; conn(false); show('bad', '❌ النت ضعيف — امسح تاني'); beep(false); })
+      .scan(SN, SP, DEV, text, LOC, snapPhoto());
+  }
+  function startCam() {
+    camOn = true;
+    try { var h = new Html5Qrcode('reader');
+      h.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 } }, handle, function () {})
+        .catch(function () { $('camFail').hidden = false; });
+    } catch (e) { $('camFail').hidden = false; }
+  }
+  $('snap').onchange = function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    new Html5Qrcode('reader').scanFile(f, false).then(function (t) { lastWho = ''; handle(t); }).catch(function () { show('bad', '❌ الكود مش واضح'); });
+    e.target.value = '';
+  };
+  function startLoc() {
+    if (!navigator.geolocation) { LOC = null; refreshGate(); return; }
+    navigator.geolocation.watchPosition(function (p) {
+      LOC = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
+      $('locNote').textContent = '📍 الموقع شغّال (دقة ' + LOC.acc + ' متر)'; refreshGate();
+    }, function () { LOC = null; $('locNote').textContent = '📍 الموقع مقفول'; refreshGate(); }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+  }
+  function conn(ok) { var c = $('conn'); c.textContent = ok ? '🟢 متصل بالسيرفر' : '🔴 مش متصل — المسح مش بيتسجّل! اتأكد من النت'; c.style.color = ok ? '#1f8a4c' : '#c0392b'; }
+  function course(c) { var e = $('crsTop'); e.hidden = !c; e.textContent = '📚 ' + c; }
+  function poll() {
+    google.script.run.withSuccessHandler(function (s) { conn(true); course(s.course); OPEN = s.open; DEADLINE = Date.now() + s.left; $('sfCnt').textContent = s.count; refreshGate(); })
+      .withFailureHandler(function () { conn(false); }).staffStatus();
+  }
+  window.addEventListener('offline', function () { conn(false); }); window.addEventListener('online', poll);
+  setInterval(function () { if (SN) $('sfLeft').textContent = OPEN ? mmss(DEADLINE - Date.now()) : '🔒'; if (OPEN && DEADLINE < Date.now()) { OPEN = false; refreshGate(); } }, 1000);
+  $('sfBtn').onclick = function () {
+    SN = $('sfName').value.trim(); SP = toEn($('sfPin').value); $('sfMsg').textContent = 'لحظة…';
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    google.script.run.withSuccessHandler(function (r) {
+      ls('tm_sn', SN); $('sfLogin').hidden = true; $('sfMain').hidden = false; $('sfCnt').textContent = r.count;
+      NEEDLOC = r.requireLoc; PHOTOS = r.photos; OPEN = r.open; DEADLINE = Date.now() + r.left; course(r.course);
+      startLoc(); refreshGate(); setInterval(poll, 8000);
+    }).withFailureHandler(function (e) { SN = ''; $('sfMsg').textContent = '❌ ' + e.message; }).staffLogin(SN, SP, DEV);
+  };
+}
+
+/* ================= موظفة المنظومة ================= */
+if (MODE === 'office') {
+  $('vOffice').hidden = false; $('ttl').textContent = 'إدخال المنظومة'; $('role').textContent = 'موظف المنظومة';
+  var ON = '', OP = '', ODEV = devId(), OD = null, OF = 'حاضر', OS = 'n', OAUTO = '';
+  $('ofName').value = ls('tm_on') || '';
+  (function () { var d = new Date(); $('ofD').value = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+  function oload() {
+    $('ofInfo').textContent = 'بيحمّل…';
+    google.script.run.withSuccessHandler(function (r) { OD = r;
+      var np = r.list.filter(function (x) { return x.st === 'حاضر'; }).length, na = r.list.filter(function (x) { return x.st === 'غائب'; }).length;
+      OF = np <= na ? 'حاضر' : 'غائب'; OAUTO = 'الأسهل النهارده: علّمي على ' + (OF === 'حاضر' ? 'الحاضرين' : 'الغايبين') + ' (' + Math.min(np, na) + ' بس)'; orender(); }).withFailureHandler(function (e) { $('ofInfo').textContent = '❌ ' + e.message; })
+      .officeDay(ON, OP, ODEV, $('ofD').value);
+  }
+  function copyTxt(t, b) {
+    var ok = function () { b.textContent = '✓ اتنسخ'; setTimeout(function () { b.textContent = 'نسخ'; }, 1500); };
+    try { navigator.clipboard.writeText(t).then(ok, function () { fallback(); }); } catch (e) { fallback(); }
+    function fallback() { var i = document.createElement('input'); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); ok(); } catch (e) {} i.remove(); }
+  }
+  function orender() {
+    var L = OD.list.filter(function (x) { return OF === 'all' || x.st === OF; }).slice();
+    L.sort(function (a, b) { return OS === 'id' ? (a.id < b.id ? -1 : 1) : a.n.localeCompare(b.n, 'ar'); });
+    var done = L.filter(function (x) { return x.done; }).length;
+    $('ofDone').textContent = done; $('ofLeft').textContent = L.length - done;
+    $('ofInfo').textContent = '💡 ' + OAUTO + ' — يوم ' + OD.d + ' — معروض: ' + (OF === 'all' ? 'الكل' : OF) + ' (' + L.length + ')';
+    var box = $('ofList'); box.innerHTML = '';
+    L.forEach(function (x) {
+      var d = document.createElement('div'); d.className = 'li' + (x.done ? ' done' : '');
+      d.innerHTML = '<div class="n">' + esc(x.n) + '<small>' + esc(x.id) + ' · ' + esc(x.st) + (x.exc ? ' · ' + esc(x.exc) : '') + '</small></div>';
+      var c = document.createElement('button'); c.className = 'alt sm'; c.textContent = 'نسخ'; c.onclick = function () { copyTxt(x.id, c); };
+      var k = document.createElement('button'); k.className = 'sm'; k.textContent = x.done ? '↩' : '✔ اتدخّل';
+      k.onclick = function () { x.done = !x.done; orender(); google.script.run.withFailureHandler(function () { x.done = !x.done; orender(); }).officeMark(ON, OP, ODEV, OD.d, x.id, x.done); };
+      d.appendChild(c); d.appendChild(k); box.appendChild(d);
+    });
+    if (!L.length) box.innerHTML = '<p class="note">مفيش أسماء</p>';
+  }
+  $('ofBtn').onclick = function () {
+    ON = $('ofName').value.trim(); OP = toEn($('ofPin').value); $('ofMsg').textContent = 'لحظة…';
+    google.script.run.withSuccessHandler(function () { ls('tm_on', ON); $('ofLogin').hidden = true; $('ofMain').hidden = false; oload(); })
+      .withFailureHandler(function (e) { $('ofMsg').textContent = '❌ ' + e.message; }).officeLogin(ON, OP, ODEV);
+  };
+  $('ofD').onchange = oload;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-of]'), function (b) { b.onclick = function () { OF = b.dataset.of; if (OD) orender(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-os]'), function (b) { b.onclick = function () { OS = b.dataset.os; if (OD) orender(); }; });
+}
+
+/* ================= المدير ================= */
+if (MODE === 'admin') {
+  $('vAdmin').hidden = false; $('ttl').textContent = 'لوحة المدير'; $('role').textContent = 'مدير الإدارة';
+  var AP = '', S = null, FILT = 'all', DEADLINE = 0;
+  function toast(t, bad) { var e = $('toast'); e.textContent = t; e.style.color = bad ? '#c0392b' : '#1f8a4c'; clearTimeout(e._t); e._t = setTimeout(function () { e.textContent = ''; }, 4000); }
+  function call(fn, args, ok) {
+    var r = google.script.run.withSuccessHandler(function (x) { if (ok) ok(x); }).withFailureHandler(function (e) { toast('❌ ' + e.message, 1); });
+    r[fn].apply(r, [AP].concat(args || []));
+  }
+  function apply(s) { S = s; DEADLINE = Date.now() + s.session.left; render(); }
+  function render() {
+    var l = S.list, p = l.filter(function (x) { return x.a; }).length, xx = l.filter(function (x) { return !x.a && x.exc; }).length;
+    $('aP').textContent = p; $('aX').textContent = xx; $('aA').textContent = l.length - p - xx; $('aT').textContent = l.length;
+    $('aEnt').textContent = '💻 موظف المنظومة دخّل ' + S.entered + ' اسم النهارده';
+    $('sheetA').href = S.url; $('alCnt').textContent = S.alerts.length ? ' ' + S.alerts.length : '';
+    renderSess(); renderList(); renderStaff(); renderAlerts(); renderExc(); renderFeed(); renderCrs(); renderStud();
+    $('crsTop').hidden = !S.course; $('crsTop').textContent = '📚 ' + S.course;
+    if (!CFGD) { $('rad').value = S.cfg.radius; $('reqLoc').checked = S.cfg.requireLoc; $('pho').value = S.cfg.photos; }
+    $('geoNow').textContent = S.cfg.lat != null ? '✅ الموقع متحدد: ' + S.cfg.lat.toFixed(5) + ' ، ' + S.cfg.lng.toFixed(5) : '⚠️ موقع الجامعة لسه متحددش — المشرفين مش هيقدروا يمسحوا';
+  }
+  function renderSess() {
+    var on = S.session.open && DEADLINE > Date.now();
+    $('sessBox').className = 'sess ' + (on ? 'on' : 'off');
+    $('sessT').textContent = on ? '🟢 التمام مفتوح — باقي ' + mmss(DEADLINE - Date.now()) : '🔒 التمام مقفول';
+    $('sessS').textContent = on ? 'المشرفين بيمسحوا دلوقتي' : 'المشرفين مش هيقدروا يمسحوا';
+  }
+  function renderList() {
+    var q = toEn($('q').value).trim(), box = $('lst'); box.innerHTML = '';
+    S.list.filter(function (x) { return (FILT === 'all' || (FILT === 'p' ? x.a : !x.a && !x.exc)) && (!q || x.n.indexOf(q) >= 0 || x.id.indexOf(q) >= 0); })
+      .forEach(function (x) {
+        var d = document.createElement('div'); d.className = 'li';
+        d.innerHTML = '<div class="n">' + esc(x.n) + '<small>' + esc(x.id) + ' · ' + esc(x.g || '') + ' · حضور ' + x.pct + '%' + (x.a ? ' · ' + esc(x.a.t) + ' · ' + esc(x.a.by) + (x.a.photo ? ' · <a target="_blank" href="' + esc(x.a.photo) + '">📷</a>' : '') : '') + '</small></div>' +
+          (x.a ? '<span class="pill pOk">حاضر</span>' : (x.exc ? '<span class="pill pMid">حالة خاصة</span>' : '<span class="pill pNo">غايب</span>'));
+        d.querySelector('.n').style.cursor = 'pointer'; d.querySelector('.n').onclick = function () { $('hN').value = x.id; hist(); };
+        if (x.a) {
+          var b = document.createElement('button'); b.className = 'alt sm'; b.textContent = 'إلغاء';
+          b.onclick = function () { if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'تأكيد؟'; b.className = 'red sm'; return; }
+            call('cancelRecord', [x.id, 'إلغاء من المدير'], function (s) { apply(s); toast('✅ تم'); }); };
+          d.appendChild(b);
+        } else {
+          var sel = document.createElement('select'); sel.style.cssText = 'width:120px;flex:0 0 120px;padding:6px;font-size:13px';
+          sel.innerHTML = '<option value="">تسجيل يدوي…</option><option value="nophone">معندوش موبايل</option><option value="book">من الدفتر (النت وقع)</option>';
+          sel.onchange = function () { if (!sel.value) return; var how = sel.value;
+            call('manualAdd', [x.id, how === 'book' ? 'من الدفتر الورقي' : 'معندوش موبايل', how], function (s) { apply(s); toast('✅ اتسجّل يدوي'); }); };
+          d.appendChild(sel);
+        }
+        box.appendChild(d);
+      });
+    if (!box.children.length) box.innerHTML = '<p class="note">مفيش نتايج</p>';
+  }
+  function renderStaff() { renderAcc(S.staff, 'stf', 'staff'); renderAcc(S.office, 'ofc', 'office'); }
+  function renderAcc(arr, boxId, kind) {
+    var box = $(boxId); box.innerHTML = '';
+    arr.forEach(function (x) {
+      var d = document.createElement('div'); d.className = 'li';
+      d.innerHTML = '<div class="n">' + esc(x.n) + '<small>' + (kind === 'staff' ? 'سجّل النهارده: ' + x.today + ' · ' : '') + (x.dev ? '📱 مربوط بجهاز' : 'لسه مش مربوط') + '</small></div>' +
+        '<span class="pill ' + (x.active ? 'pOk' : 'pNo') + '">' + (x.active ? 'نشط' : 'موقوف') + '</span>';
+      [['unbind', 'فك الموبايل'], [x.active ? 'stop' : 'start', x.active ? 'إيقاف' : 'تشغيل'], ['delete', 'حذف']].forEach(function (a) {
+        var b = document.createElement('button'); b.className = 'alt sm'; b.textContent = a[1];
+        b.onclick = function () {
+          if (a[0] === 'delete' && b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'تأكيد؟'; b.className = 'red sm'; return; }
+          call('staffAction', [x.n, a[0], kind], function (s) { apply(s); toast('✅ تم'); });
+        };
+        d.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+    if (!arr.length) box.innerHTML = '<p class="note">مفيش حسابات — ضيف من تحت</p>';
+  }
+  function renderAlerts() {
+    var box = $('alL'); box.innerHTML = '';
+    S.alerts.forEach(function (a) { var d = document.createElement('div'); d.className = 'alertI'; d.innerHTML = '<b>' + esc(a.k) + '</b> — ' + esc(a.s || '') + ' — ' + esc(a.t) + '<br>' + esc(a.d); box.appendChild(d); });
+    if (!S.alerts.length) box.innerHTML = '<p class="note">✅ مفيش تنبيهات النهارده</p>';
+    var sb = $('sessL'); sb.innerHTML = '';
+    S.sessions.forEach(function (x) { var d = document.createElement('div'); d.className = 'alertI'; d.textContent = 'فتح ' + x.open.slice(0, 5) + ' — قفل ' + (x.close ? x.close.slice(0, 5) : '…') + ' — العدّاد ' + (x.clicker === '' ? '—' : x.clicker) + ' — المسجّلين ' + (x.reg === '' ? '—' : x.reg); sb.appendChild(d); });
+    if (!S.sessions.length) sb.innerHTML = '<p class="note">مفيش جلسات النهارده</p>';
+  }
+  function renderFeed() {
+    var box = $('feed'); box.innerHTML = '';
+    S.feed.forEach(function (f) { var d = document.createElement('div'); d.className = 'li'; d.innerHTML = '<div class="n">✅ ' + esc(f.n) + '<small>' + esc(f.t) + ' · ' + esc(f.by) + ' · ' + esc(f.how) + '</small></div>'; box.appendChild(d); });
+    if (!S.feed.length) box.innerHTML = '<p class="note">لسه محدش اتمسح النهارده</p>';
+  }
+  function renderCrs() {
+    var box = $('crsL'); box.innerHTML = '';
+    S.courses.forEach(function (c) {
+      var d = document.createElement('div'); d.className = 'li';
+      d.innerHTML = '<div class="n">' + esc(c.n) + '<small>' + c.count + ' طالب</small></div>';
+      if (c.n === S.course) d.innerHTML += '<span class="pill pOk">الحالية</span>';
+      else { var b = document.createElement('button'); b.className = 'alt sm'; b.textContent = 'تشغيلها'; b.onclick = function () { call('setCourse', [c.n], function (s) { apply(s); toast('✅ الدورة الحالية: ' + c.n); }); }; d.appendChild(b); }
+      box.appendChild(d);
+    });
+    if (!S.courses.length) box.innerHTML = '<p class="note">⚠️ مفيش دورات — اعمل أول دورة من تحت</p>';
+  }
+  function renderStud() {
+    var q = toEn($('sq').value).trim(), box = $('studL'); box.innerHTML = '';
+    $('stCount').textContent = '(' + S.list.length + ')';
+    S.list.filter(function (x) { return !q || x.n.indexOf(q) >= 0 || x.id.indexOf(q) >= 0; }).forEach(function (x) {
+      var d = document.createElement('div'); d.className = 'li';
+      d.innerHTML = '<div class="n">' + esc(x.n) + '<small>' + esc(x.id) + ' · ' + esc(x.g || '') + (x.bound ? ' · 📱 مربوط' : '') + '</small></div>';
+      var b = document.createElement('button'); b.className = 'alt sm'; b.textContent = 'حذف';
+      b.onclick = function () { if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'تأكيد؟'; b.className = 'red sm'; return; } call('removeStudent', [x.id], function (s) { apply(s); toast('✅ اتشال من الكشف'); }); };
+      d.appendChild(b); box.appendChild(d);
+    });
+    if (!box.children.length) box.innerHTML = '<p class="note">مفيش طلبة في الدورة دي</p>';
+  }
+  var XF = 'معلّق';
+  function renderExc() {
+    var box = $('xL'); box.innerHTML = '';
+    S.exc.filter(function (x) { return XF === 'all' || x.dec === XF; }).forEach(function (x) {
+      var d = document.createElement('div'); d.className = 'li';
+      d.innerHTML = '<div class="n">' + esc(x.n) + '<small>' + esc(x.type) + ' · من ' + esc(x.from) + ' إلى ' + esc(x.to) + ' · ' + esc(x.src) + (x.note ? ' · ' + esc(x.note) : '') + '</small></div>' +
+        '<span class="pill ' + (x.dec === 'موافق' ? 'pOk' : x.dec === 'مرفوض' ? 'pNo' : 'pMid') + '">' + esc(x.dec) + '</span>';
+      [['موافق', '✔'], ['مرفوض', '✖']].forEach(function (a) {
+        if (x.dec === a[0]) return;
+        var b = document.createElement('button'); b.className = 'alt sm'; b.textContent = a[1];
+        b.onclick = function () { call('decideException', [x.row, a[0]], function (s) { apply(s); toast('✅ اتسجّل القرار: ' + a[0]); }); };
+        d.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+    if (!box.children.length) box.innerHTML = '<p class="note">مفيش حالات</p>';
+  }
+  function hist() {
+    $('hOut').innerHTML = '<p class="note">بيحمّل…</p>';
+    call('studentHistory', [toEn($('hN').value)], function (h) {
+      var t = '<p><b>' + esc(h.n) + '</b> — ' + esc(h.g) + (h.c ? ' — ' + esc(h.c) : '') + ' — حضر ' + h.present + ' من ' + h.total + ' يوم' + (h.bound ? ' — 📱 مربوط بموبايل' : ' — لسه مش مربوط') + '</p><table class="hist"><tr><th>اليوم</th><th>الحالة</th><th>الساعة</th><th>سجّله</th><th></th></tr>';
+      h.rows.slice().reverse().forEach(function (r) {
+        t += '<tr><td>' + esc(r.d) + '</td><td class="' + (r.st === 'حاضر' ? 'p' : '') + '">' + esc(r.st) + '</td><td>' + esc(r.t) + '</td><td>' + esc(r.by) + (r.how && r.how !== 'QR' ? ' (' + esc(r.how) + ')' : '') + '</td><td>' + (r.photo ? '<a target="_blank" href="' + esc(r.photo) + '">📷</a>' : '') + (r.note ? '<small>' + esc(r.note) + '</small>' : '') + '</td></tr>';
+      });
+      $('hOut').innerHTML = t + '</table>';
+    });
+  }
+  function load() { call('adminState', [], function (s) { $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; apply(s); }); }
+  $('adBtn').onclick = function () {
+    AP = toEn($('adPin').value);
+    google.script.run.withSuccessHandler(function (s) { $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; apply(s); setInterval(load, 10000); })
+      .withFailureHandler(function (e) { $('adMsg').textContent = '❌ ' + e.message; }).adminState(AP);
+  };
+  setInterval(function () { if (S) renderSess(); }, 1000);
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+    b.onclick = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (x) { x.classList.remove('on'); $(x.dataset.t).hidden = true; });
+      b.classList.add('on'); $(b.dataset.t).hidden = false; window.scrollTo(0, 0);
+    };
+  });
+  $('openB').onclick = function () { call('openSession', [$('mins').value], function (s) { apply(s); toast('✅ التمام اتفتح'); }); };
+  $('closeB').onclick = function () { call('closeSession', [], function (s) { apply(s); toast('🔒 التمام اتقفل'); }); };
+  $('clkB').onclick = function () {
+    call('saveClicker', [toEn($('clk').value)], function (r) {
+      var m = $('clkMsg');
+      if (r.reg > r.clicker) { m.style.color = '#c0392b'; m.textContent = '⚠️ المسجّلين (' + r.reg + ') أكتر من العدّاد (' + r.clicker + ') — اعمل نداء عشوائي'; }
+      else if (r.reg < r.clicker) { m.style.color = '#c98a00'; m.textContent = 'فيه ' + (r.clicker - r.reg) + ' موجودين لسه متسجّلوش'; }
+      else { m.style.color = '#1f8a4c'; m.textContent = '✅ التمام مطابق'; }
+    });
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-r]'), function (b) {
+    b.onclick = function () { call('randomNames', [b.dataset.r], function (l) { var o = $('randL'); o.innerHTML = ''; (l.length ? l : [{ n: 'مفيش حد متسجّل النهارده', by: '' }]).forEach(function (x) { var li = document.createElement('li'); li.textContent = x.n + (x.by ? ' — سجّله: ' + x.by : ''); o.appendChild(li); }); }); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (b) { b.onclick = function () { FILT = b.dataset.f; renderList(); }; });
+  $('q').oninput = renderList;
+  $('hB').onclick = hist;
+  $('sq').oninput = renderStud;
+  $('asB').onclick = function () { call('addStudent', [toEn($('asId').value), $('asNm').value, $('asG').value], function (s) { apply(s); $('asId').value = ''; $('asNm').value = ''; toast('✅ الطالب اتضاف للدورة'); }); };
+  $('impB').onclick = function () {
+    $('impMsg').textContent = 'بيرفع…';
+    call('importStudents', [toEn($('impT').value), $('impG').value], function (s) {
+      apply(s); $('impT').value = '';
+      $('impMsg').textContent = '✅ اتضاف ' + s.imported + ' طالب' + (s.skippedCount ? ' — واتجاهل ' + s.skippedCount + ' سطر (رقم غلط أو مكرر)' : '');
+    });
+  };
+  $('ncB').onclick = function () { call('addCourse', [$('ncN').value], function (s) { apply(s); $('ncN').value = ''; toast('✅ الدورة اتعملت وبقت الحالية — ضيف طلبتها من تبويب الطلبة'); }); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-xf]'), function (b) { b.onclick = function () { XF = b.dataset.xf; renderExc(); }; });
+  $('xB').onclick = function () {
+    call('addException', [{ nid: toEn($('xN').value), type: $('xT').value, from: $('xF').value, to: $('xTo').value, src: $('xS').value, note: $('xNote').value }], function (s) { apply(s); $('xN').value = ''; $('xNote').value = ''; toast('✅ الحالة اتضافت (معلّقة)'); });
+  };
+  $('blankB').onclick = function () {
+    $('blankOut').textContent = 'بيتعمل…';
+    call('exportBlank', [], function (r) { $('blankOut').innerHTML = '<a target="_blank" href="' + esc(r.pdf) + '">🖨️ افتح PDF للطباعة</a>'; });
+  };
+  (function () { var d = new Date(); var t = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); $('xF').value = t; $('xTo').value = t; })();
+  (function () { var d = new Date(); $('expD').value = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+  $('expB').onclick = function () {
+    $('expOut').textContent = 'بيتعمل…';
+    call('exportDaily', [$('expD').value], function (r) {
+      $('expOut').innerHTML = '✅ ' + esc(r.name) + ' — حاضر ' + r.present + ' من ' + r.total + '<br><a target="_blank" href="' + esc(r.url) + '">📊 افتح الملف</a> &nbsp;·&nbsp; <a target="_blank" href="' + esc(r.xlsx) + '">⬇️ Excel</a> &nbsp;·&nbsp; <a target="_blank" href="' + esc(r.pdf) + '">🖨️ PDF للدفتر</a>';
+    });
+  };
+  $('nsB').onclick = function () { call('addStaff', [$('nsN').value, toEn($('nsP').value), $('nsK').value], function (s) { apply(s); $('nsN').value = ''; $('nsP').value = ''; toast('✅ الحساب اتضاف'); }); };
+  $('geoB').onclick = function () {
+    if (!navigator.geolocation) { toast('❌ الموبايل مش بيدعم الموقع', 1); return; }
+    toast('📍 بيحدد مكانك…');
+    navigator.geolocation.getCurrentPosition(function (p) { call('saveCfg', [{ lat: p.coords.latitude, lng: p.coords.longitude }], function (s) { apply(s); toast('✅ موقع الجامعة اتحدد (دقة ' + Math.round(p.coords.accuracy) + ' م)'); }); },
+      function () { toast('❌ افتح الموقع واسمح للصفحة تستخدمه', 1); }, { enableHighAccuracy: true, timeout: 20000 });
+  };
+  ['rad', 'reqLoc', 'pho'].forEach(function (k) { $(k).addEventListener('input', function () { CFGD = true; }); $(k).addEventListener('change', function () { CFGD = true; }); });
+  $('cfgB').onclick = function () { call('saveCfg', [{ radius: $('rad').value, requireLoc: $('reqLoc').checked, photos: $('pho').value }], function (s) { CFGD = false; apply(s); toast('✅ الإعدادات اتحفظت'); }); };
+  $('unB').onclick = function () { call('unbindStudent', [toEn($('unN').value)], function (s) { apply(s); $('unN').value = ''; toast('✅ الطالب يقدر يسجّل من موبايل جديد'); }); };
+  $('rsB').onclick = function () { $('rsY').hidden = false; };
+  $('rsY').onclick = function () { $('rsY').hidden = true; call('resetAllStudents', [], function (s) { apply(s); toast('✅ اتمسح ربط كل الموبايلات'); }); };
+  $('npB').onclick = function () { var n = toEn($('npin').value); call('changeAdminPin', [n], function () { AP = n; $('npin').value = ''; toast('✅ كلمة السر اتغيّرت'); }); };
+}
+</script>
+</body>
+</html>
