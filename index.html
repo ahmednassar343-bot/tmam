@@ -289,6 +289,8 @@ function sig(key, s) {
   return (a >>> 0).toString(36) + (b >>> 0).toString(36);
 }
 function toEn(s) { return String(s).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function bad_(m) { return /غلط|موقوف|مربوط/.test(String(m)); }
 function devId() { var d = ls('tm_dev'); if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); ls('tm_dev', d); } return d; }
 function mmss(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
 
@@ -297,7 +299,7 @@ if (MODE === 'pick') {
   Array.prototype.forEach.call(document.querySelectorAll('.pick'), function (b) { b.onclick = function () { ls('tm_role', b.dataset.role); location.reload(); }; });
 } else {
   $('swR').hidden = false;
-  $('swR').onclick = function () { if ($('swR').dataset.c !== '1') { $('swR').dataset.c = '1'; $('swR').textContent = 'متأكد؟'; return; } try { localStorage.removeItem('tm_role'); } catch (e) {} location.reload(); };
+  $('swR').onclick = function () { if ($('swR').dataset.c !== '1') { $('swR').dataset.c = '1'; $('swR').textContent = 'متأكد؟'; return; } ['tm_role', 'tm_sp', 'tm_op', 'tm_ap'].forEach(lsDel); location.reload(); };
 }
 
 /* ================= الطالب ================= */
@@ -402,11 +404,12 @@ if (MODE === 'staff') {
     SN = $('sfName').value.trim(); SP = toEn($('sfPin').value); $('sfMsg').textContent = 'لحظة…';
     try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
     google.script.run.withSuccessHandler(function (r) {
-      ls('tm_sn', SN); $('sfLogin').hidden = true; $('sfMain').hidden = false; $('sfCnt').textContent = r.count;
+      ls('tm_sn', SN); ls('tm_sp', SP); $('sfLogin').hidden = true; $('sfMain').hidden = false; $('sfCnt').textContent = r.count;
       NEEDLOC = r.requireLoc; PHOTOS = r.photos; OPEN = r.open; DEADLINE = Date.now() + r.left; course(r.course);
       startLoc(); refreshGate(); setInterval(poll, 8000);
-    }).withFailureHandler(function (e) { SN = ''; $('sfMsg').textContent = '❌ ' + e.message; }).staffLogin(SN, SP, DEV);
+    }).withFailureHandler(function (e) { SN = ''; if (bad_(e.message)) lsDel('tm_sp'); $('sfMsg').textContent = '❌ ' + e.message; }).staffLogin(SN, SP, DEV);
   };
+  if (ls('tm_sn') && ls('tm_sp')) { $('sfPin').value = ls('tm_sp'); $('sfBtn').onclick(); }
 }
 
 /* ================= موظفة المنظومة ================= */
@@ -446,9 +449,10 @@ if (MODE === 'office') {
   }
   $('ofBtn').onclick = function () {
     ON = $('ofName').value.trim(); OP = toEn($('ofPin').value); $('ofMsg').textContent = 'لحظة…';
-    google.script.run.withSuccessHandler(function () { ls('tm_on', ON); $('ofLogin').hidden = true; $('ofMain').hidden = false; oload(); })
-      .withFailureHandler(function (e) { $('ofMsg').textContent = '❌ ' + e.message; }).officeLogin(ON, OP, ODEV);
+    google.script.run.withSuccessHandler(function () { ls('tm_on', ON); ls('tm_op', OP); $('ofLogin').hidden = true; $('ofMain').hidden = false; oload(); })
+      .withFailureHandler(function (e) { if (bad_(e.message)) lsDel('tm_op'); $('ofMsg').textContent = '❌ ' + e.message; }).officeLogin(ON, OP, ODEV);
   };
+  if (ls('tm_on') && ls('tm_op')) { $('ofPin').value = ls('tm_op'); $('ofBtn').onclick(); }
   $('ofD').onchange = oload;
   Array.prototype.forEach.call(document.querySelectorAll('[data-of]'), function (b) { b.onclick = function () { OF = b.dataset.of; if (OD) orender(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-os]'), function (b) { b.onclick = function () { OS = b.dataset.os; if (OD) orender(); }; });
@@ -589,9 +593,11 @@ if (MODE === 'admin') {
   function load() { call('adminState', [], function (s) { $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; apply(s); }); }
   $('adBtn').onclick = function () {
     AP = toEn($('adPin').value);
-    google.script.run.withSuccessHandler(function (s) { $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; apply(s); setInterval(load, 10000); })
-      .withFailureHandler(function (e) { $('adMsg').textContent = '❌ ' + e.message; }).adminState(AP);
+    $('adMsg').textContent = 'لحظة…';
+    google.script.run.withSuccessHandler(function (s) { ls('tm_ap', AP); $('adMsg').textContent = ''; $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; apply(s); setInterval(load, 10000); })
+      .withFailureHandler(function (e) { if (bad_(e.message)) lsDel('tm_ap'); $('adMsg').textContent = '❌ ' + e.message; }).adminState(AP);
   };
+  if (ls('tm_ap')) { $('adPin').value = ls('tm_ap'); $('adBtn').onclick(); }
   setInterval(function () { if (S) renderSess(); }, 1000);
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
     b.onclick = function () {
@@ -653,7 +659,7 @@ if (MODE === 'admin') {
   $('unB').onclick = function () { call('unbindStudent', [toEn($('unN').value)], function (s) { apply(s); $('unN').value = ''; toast('✅ الطالب يقدر يسجّل من موبايل جديد'); }); };
   $('rsB').onclick = function () { $('rsY').hidden = false; };
   $('rsY').onclick = function () { $('rsY').hidden = true; call('resetAllStudents', [], function (s) { apply(s); toast('✅ اتمسح ربط كل الموبايلات'); }); };
-  $('npB').onclick = function () { var n = toEn($('npin').value); call('changeAdminPin', [n], function () { AP = n; $('npin').value = ''; toast('✅ كلمة السر اتغيّرت'); }); };
+  $('npB').onclick = function () { var n = toEn($('npin').value); call('changeAdminPin', [n], function () { AP = n; ls('tm_ap', n); $('npin').value = ''; toast('✅ كلمة السر اتغيّرت'); }); };
 }
 </script>
 </body>
