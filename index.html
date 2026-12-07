@@ -2,6 +2,7 @@
 <html dir="rtl" lang="ar">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>التمام — التربية العسكرية</title>
 <link rel="manifest" href="manifest.json">
@@ -14,6 +15,8 @@
 <link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}
+:root{color-scheme:light only}
+#qr,#qr *{forced-color-adjust:none;filter:none}
 body{margin:0;background:#f6f4ec;color:#1b1f14;font:16px/1.55 Tahoma,Arial,sans-serif}
 header{background:#3d4a2a;color:#f3efdc;padding:14px 12px;text-align:center}
 header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.9}
@@ -102,9 +105,10 @@ body{padding-top:env(safe-area-inset-top)}
   <div id="sfMain" hidden>
     <div id="conn" style="text-align:center;font-weight:bold;font-size:14px;margin-bottom:8px">🟢 متصل بالسيرفر</div>
     <div class="block" id="locBlock" hidden>📍 افتح تحديد الموقع (GPS) في الموبايل واسمح للصفحة تستخدمه، وبعدين حدّث الصفحة.</div>
-    <div class="block" id="closedBlock" hidden style="background:#6b6f63">🔒 التمام مقفول — مستني المدير يفتحه</div>
+    <div class="block" id="closedBlock" hidden style="background:#6b6f63">🔒 التمام مقفول<div id="sfOpenBox" hidden style="font-weight:normal;font-size:14px;margin-top:8px">تقدر تفتحه إنت مرة واحدة بس في اليوم، لمدة 30 دقيقة.<button id="sfOpen" class="alt">▶ افتح التمام (30 دقيقة)</button></div><div id="sfOpenNo" style="font-weight:normal;font-size:14px;margin-top:6px">مستني المدير يفتحه</div><div id="sfOpenMsg" class="msg"></div></div>
     <div id="sfScan">
       <div class="res" id="res"><b>وجّه الكاميرا على كود الطالب</b></div>
+      <div id="cardBox" hidden class="block" style="background:#c98a00;margin-bottom:10px">🪪 اطلب البطاقة<b id="cardName" style="display:block;font-size:22px;margin:6px 0"></b><span style="font-weight:normal;font-size:14px">طابق الاسم ده بالاسم اللي في البطاقة</span><div class="row" style="margin-top:10px"><button id="cardOk" style="background:#1f8a4c">✔ مطابق</button><button id="cardNo" class="red">✖ مش مطابق</button></div></div>
       <div id="reader"></div>
       <div id="camFail" hidden class="card"><p>الكاميرا المباشرة مش شغّالة على الموبايل ده، استخدم التصوير:</p><input type="file" id="snap" accept="image/*" capture="environment"></div>
     </div>
@@ -239,6 +243,8 @@ body{padding-top:env(safe-area-inset-top)}
         <button id="geoB">حدّد موقع الجامعة من مكاني دلوقتي</button>
         <label>المسافة المسموحة حوالين الموقع (متر)</label><input id="rad" type="number" inputmode="numeric">
         <label><input type="checkbox" id="reqLoc" style="width:auto"> إلزام المشرف بتشغيل الموقع</label>
+        <label>طلب البطاقة العشوائي (المشرف يطابق الاسم بالبطاقة)</label>
+        <select id="chk"><option value="0">مقفول</option><option value="5">طالب من كل 5</option><option value="10">طالب من كل 10</option><option value="20">طالب من كل 20</option></select>
         <label>صورة مع كل مسح</label>
         <select id="pho"><option value="none">بدون صور</option><option value="boys">الطلبة بس</option><option value="all">الطلبة والطالبات</option></select>
         <button id="cfgB">حفظ الإعدادات</button></div>
@@ -340,7 +346,7 @@ if (MODE === 'student') {
 if (MODE === 'staff') {
   $('vStaff').hidden = false; $('ttl').textContent = 'مسح التمام'; $('role').textContent = 'مشرف';
   var SN = '', SP = '', DEV = devId(), busy = false, lastWho = '', lastAt = 0, mine = 0, actx = null;
-  var LOC = null, NEEDLOC = true, PHOTOS = 'boys', OPEN = false, DEADLINE = 0, camOn = false;
+  var LOC = null, NEEDLOC = true, PHOTOS = 'boys', OPEN = false, DEADLINE = 0, camOn = false; var CANOPEN = false;
   $('sfName').value = ls('tm_sn') || '';
   function beep(ok) {
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); var o = actx.createOscillator(), g = actx.createGain();
@@ -357,6 +363,7 @@ if (MODE === 'staff') {
   function refreshGate() {
     var locBad = NEEDLOC && !LOC;
     $('locBlock').hidden = !locBad; $('closedBlock').hidden = locBad || OPEN;
+    $('sfOpenBox').hidden = !CANOPEN; $('sfOpenNo').hidden = CANOPEN;
     $('sfScan').hidden = locBad || !OPEN;
     if (!locBad && OPEN && !camOn) startCam();
   }
@@ -367,12 +374,25 @@ if (MODE === 'staff') {
     google.script.run.withSuccessHandler(function (r) {
       busy = false;
       conn(true);
-      if (r.st === 'ok') { mine++; $('myCnt').textContent = mine; $('sfCnt').textContent = r.count; show('ok', '✅ ' + r.name, 'حاضر'); beep(true); }
+      if (r.st === 'ok') { mine++; $('myCnt').textContent = mine; $('sfCnt').textContent = r.count; show('ok', '✅ ' + r.name, 'حاضر'); beep(true);
+        if (r.check) { busy = true; CARD = r; $('cardName').textContent = r.name; $('cardBox').hidden = false; show('warn', '🪪 ' + r.name, 'اطلب البطاقة قبل الطالب اللي بعده'); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} } }
       else if (r.st === 'warn') { show('warn', '⚠️ ' + (r.name || ''), r.msg); beep(false); }
       else { show('bad', '❌ ' + r.msg); beep(false); lastWho = ''; }
     }).withFailureHandler(function () { busy = false; lastWho = ''; conn(false); show('bad', '❌ النت ضعيف — امسح تاني'); beep(false); })
       .scan(SN, SP, DEV, text, LOC, snapPhoto());
   }
+  var CARD = null;
+  function cardDone(match) {
+    if (!CARD) return; var c = CARD; $('cardOk').disabled = $('cardNo').disabled = true;
+    google.script.run.withSuccessHandler(function (x) {
+      $('cardOk').disabled = $('cardNo').disabled = false; CARD = null; $('cardBox').hidden = true; busy = false; lastWho = '';
+      if (x && x.cancelled) { mine = Math.max(0, mine - 1); $('myCnt').textContent = mine; $('sfCnt').textContent = x.count; show('bad', '❌ اتلغى: ' + c.name, 'البطاقة مش مطابقة — اتبعت تنبيه للمدير'); beep(false); }
+      else show('ok', '✅ ' + c.name, 'البطاقة مطابقة');
+    }).withFailureHandler(function (e) { $('cardOk').disabled = $('cardNo').disabled = false; show('bad', '❌ ' + e.message); })
+      .staffCardResult(SN, SP, DEV, c.nid, match);
+  }
+  $('cardOk').onclick = function () { cardDone(true); };
+  $('cardNo').onclick = function () { cardDone(false); };
   function startCam() {
     camOn = true;
     try { var h = new Html5Qrcode('reader');
@@ -395,9 +415,17 @@ if (MODE === 'staff') {
   function conn(ok) { var c = $('conn'); c.textContent = ok ? '🟢 متصل بالسيرفر' : '🔴 مش متصل — المسح مش بيتسجّل! اتأكد من النت'; c.style.color = ok ? '#1f8a4c' : '#c0392b'; }
   function course(c) { var e = $('crsTop'); e.hidden = !c; e.textContent = '📚 ' + c; }
   function poll() {
-    google.script.run.withSuccessHandler(function (s) { conn(true); course(s.course); OPEN = s.open; DEADLINE = Date.now() + s.left; $('sfCnt').textContent = s.count; refreshGate(); })
+    google.script.run.withSuccessHandler(function (s) { conn(true); course(s.course); CANOPEN = !!s.canOpen; OPEN = s.open; DEADLINE = Date.now() + s.left; $('sfCnt').textContent = s.count; refreshGate(); })
       .withFailureHandler(function () { conn(false); }).staffStatus();
   }
+  $('sfOpen').onclick = function () {
+    var b = $('sfOpen');
+    if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'متأكد؟ اضغط تاني للفتح'; return; }
+    b.dataset.c = ''; b.textContent = '⏳ …'; $('sfOpenMsg').textContent = '';
+    google.script.run.withSuccessHandler(function (s) { b.textContent = '▶ افتح التمام (30 دقيقة)'; CANOPEN = false; OPEN = s.open; DEADLINE = Date.now() + s.left; refreshGate(); })
+      .withFailureHandler(function (e) { b.textContent = '▶ افتح التمام (30 دقيقة)'; $('sfOpenMsg').textContent = '❌ ' + e.message; poll(); })
+      .staffOpenSession(SN, SP, DEV, 30, LOC);
+  };
   window.addEventListener('offline', function () { conn(false); }); window.addEventListener('online', poll);
   setInterval(function () { if (SN) $('sfLeft').textContent = OPEN ? mmss(DEADLINE - Date.now()) : '🔒'; if (OPEN && DEADLINE < Date.now()) { OPEN = false; refreshGate(); } }, 1000);
   $('sfBtn').onclick = function () {
@@ -405,7 +433,7 @@ if (MODE === 'staff') {
     try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
     google.script.run.withSuccessHandler(function (r) {
       ls('tm_sn', SN); ls('tm_sp', SP); $('sfLogin').hidden = true; $('sfMain').hidden = false; $('sfCnt').textContent = r.count;
-      NEEDLOC = r.requireLoc; PHOTOS = r.photos; OPEN = r.open; DEADLINE = Date.now() + r.left; course(r.course);
+      NEEDLOC = r.requireLoc; PHOTOS = r.photos; CANOPEN = !!r.canOpen; OPEN = r.open; DEADLINE = Date.now() + r.left; course(r.course);
       startLoc(); refreshGate(); setInterval(poll, 8000);
     }).withFailureHandler(function (e) { SN = ''; if (bad_(e.message)) lsDel('tm_sp'); $('sfMsg').textContent = '❌ ' + e.message; }).staffLogin(SN, SP, DEV);
   };
@@ -475,7 +503,7 @@ if (MODE === 'admin') {
     $('sheetA').href = S.url; $('alCnt').textContent = S.alerts.length ? ' ' + S.alerts.length : '';
     renderSess(); renderList(); renderStaff(); renderAlerts(); renderExc(); renderFeed(); renderCrs(); renderStud();
     $('crsTop').hidden = !S.course; $('crsTop').textContent = '📚 ' + S.course;
-    if (!CFGD) { $('rad').value = S.cfg.radius; $('reqLoc').checked = S.cfg.requireLoc; $('pho').value = S.cfg.photos; }
+    if (!CFGD) { $('rad').value = S.cfg.radius; $('reqLoc').checked = S.cfg.requireLoc; $('pho').value = S.cfg.photos; $('chk').value = String(S.cfg.checkRate == null ? 10 : S.cfg.checkRate); }
     $('geoNow').textContent = S.cfg.lat != null ? '✅ الموقع متحدد: ' + S.cfg.lat.toFixed(5) + ' ، ' + S.cfg.lng.toFixed(5) : '⚠️ موقع الجامعة لسه متحددش — المشرفين مش هيقدروا يمسحوا';
   }
   function renderSess() {
@@ -658,8 +686,8 @@ if (MODE === 'admin') {
     navigator.geolocation.getCurrentPosition(function (p) { call('saveCfg', [{ lat: p.coords.latitude, lng: p.coords.longitude }], function (s) { apply(s); toast('✅ موقع الجامعة اتحدد (دقة ' + Math.round(p.coords.accuracy) + ' م)'); }); },
       function () { toast('❌ افتح الموقع واسمح للصفحة تستخدمه', 1); }, { enableHighAccuracy: true, timeout: 20000 });
   };
-  ['rad', 'reqLoc', 'pho'].forEach(function (k) { $(k).addEventListener('input', function () { CFGD = true; }); $(k).addEventListener('change', function () { CFGD = true; }); });
-  $('cfgB').onclick = function () { call('saveCfg', [{ radius: $('rad').value, requireLoc: $('reqLoc').checked, photos: $('pho').value }], function (s) { CFGD = false; apply(s); toast('✅ الإعدادات اتحفظت'); }); };
+  ['rad', 'reqLoc', 'pho', 'chk'].forEach(function (k) { $(k).addEventListener('input', function () { CFGD = true; }); $(k).addEventListener('change', function () { CFGD = true; }); });
+  $('cfgB').onclick = function () { call('saveCfg', [{ radius: $('rad').value, requireLoc: $('reqLoc').checked, photos: $('pho').value, checkRate: $('chk').value }], function (s) { CFGD = false; apply(s); toast('✅ الإعدادات اتحفظت'); }); };
   $('unB').onclick = function () { call('unbindStudent', [toEn($('unN').value)], function (s) { apply(s); $('unN').value = ''; toast('✅ الطالب يقدر يسجّل من موبايل جديد'); }); };
   $('rsB').onclick = function () { $('rsY').hidden = false; };
   $('rsY').onclick = function () { $('rsY').hidden = true; call('resetAllStudents', [], function (s) { apply(s); toast('✅ اتمسح ربط كل الموبايلات'); }); };
