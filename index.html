@@ -1,18 +1,9 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
+<base target="_top">
 <meta charset="utf-8">
 <meta name="color-scheme" content="light only">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>التمام — التربية العسكرية</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#3d4a2a">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="التمام">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAChUlEQVR4Xu3cPXLTQACAUcxwGt/BF3BBS0FLx3noaCnSUnA+ijQprHg/okhr8V7tKLMezbc/sn26XM8f4JaP3haWuDlwc9ApB8pBpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB51ysOjTBu/Nn1+/N/gvd12/fr77mruONJa7lANrDjrlQDnolAPloFMOlINui0OwV6xyMPXSjodURxrLM9MKphU65UA56JQD5aDbeSt70/h2dPXd4+oGxzLnQEwrmFbolAPloFMOlINOOVAOOuVAOeiUA+WgUw4WzfhUds5HlP/moceiHFhz0CkHykGnHMy6Wxn8iOVDONJYnikH1hx0yoFy0CkHykGnHCgH3elyPfe/4r9gWsG0QqccKAedcqAcdMqBctApB8pBpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHRb/JrgJD9c8dA/7LcL0wqmFTrlQDnotliQHtjTj5+Do/vy/dvSKwcv8soV3olpBdMKnXKwaOc1x+oHU5McuB2DcmDNQaccKAedcqAcdDtvZW8a346uvhPmpRlvjkMafIAyFWsOFinHm4w8KR1sxsilNqYc2K3QKQfKQaccKAedcqAcdA7B3mTwgGvE3Uttf0o2483hcdokZrw5DuntX2rangUpFqR0yoFy0CkHi3berYx/XJTtKQfWHHTKgXLQ7bwgfXSrPAxb5SLvwbSCaYVOOVh0ulzP3h5uUg6sOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465WDRX/4SPb+6AwY9AAAAAElFTkSuQmCC">
-<link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light only}
@@ -54,29 +45,14 @@ button.alt{background:#e6dfc6;color:#1b1f14}button.red{background:#c0392b}button
 .note{font-size:13px;color:#6b6f63;margin:6px 0 0}
 .block{background:#c0392b;color:#fff;border-radius:14px;padding:18px;text-align:center;font-weight:bold}
 [hidden]{display:none!important}
-.role:empty{display:none}
-.pick{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:16px;border-radius:14px;background:#fff;color:#1b1f14;border:1px solid #ddd8c4;font-size:18px;text-align:right}
-.pick span{font-size:26px}.pick small{display:block;font-size:13px;color:#6b6f63;font-weight:normal}
-#swR{display:inline-block;margin:6px 0 0 6px;padding:2px 10px;border-radius:20px;border:1px solid #6b7a52;color:#e6dfc6;font-size:12px;background:none;width:auto;font-weight:normal}
-body{padding-top:env(safe-area-inset-top)}
 </style>
 </head>
 <body>
-<header><h1 id="ttl">التمام</h1><p>إدارة التربية العسكرية — جامعة بني سويف</p><div id="crsTop" class="note" style="color:#f3efdc;font-weight:bold;margin:4px 0 0" hidden></div><span class="role" id="role"></span><button id="swR" hidden>تغيير</button></header>
+<header><h1 id="ttl">التمام</h1><p>إدارة التربية العسكرية — جامعة بني سويف</p><div id="crsTop" class="note" style="color:#f3efdc;font-weight:bold;margin:4px 0 0" hidden></div><span class="role" id="role"></span></header>
 <nav class="tabs" id="tabs" hidden>
   <button data-t="tNow" class="on">⏱️ التمام</button><button data-t="tList">📋 الكشف</button><button data-t="tStud">🎓 الطلبة</button><button data-t="tCrs">📚 الدورات</button><button data-t="tExc">📝 حالات</button><button data-t="tStaff">👮 الحسابات</button><button data-t="tAlerts">🚨 تنبيهات<span id="alCnt"></span></button><button data-t="tSet">⚙️ إعدادات</button>
 </nav>
 <div class="wrap">
-
-<!-- ================= اختيار الدور ================= -->
-<div id="vPick" hidden>
-  <p style="text-align:center;color:#6b6f63;margin:6px 0 14px">اختار إنت مين — مرة واحدة بس</p>
-  <button class="pick" data-role="admin"><span>🛡️</span><div>مدير الإدارة<small>لوحة التحكم الكاملة</small></div></button>
-  <button class="pick" data-role="staff"><span>📷</span><div>مشرف التمام<small>مسح أكواد الطلبة</small></div></button>
-  <button class="pick" data-role="office"><span>💻</span><div>موظف المنظومة<small>إدخال التمام في منظومة الجامعة</small></div></button>
-  <p class="note" style="text-align:center">الطالب مش محتاج البرنامج ده — ليه لينك لوحده.</p>
-</div>
-
 
 <!-- ================= الطالب ================= -->
 <div id="vStudent" hidden>
@@ -84,6 +60,7 @@ body{padding-top:env(safe-area-inset-top)}
     <label for="nid">اكتب رقمك القومي (مرة واحدة بس)</label>
     <input id="nid" inputmode="numeric" maxlength="14" placeholder="14 رقم">
     <button id="regBtn">إظهار الكود بتاعي</button>
+    <p class="note" style="text-align:center">💡 افتح الرابط دايمًا من نفس المتصفح (Chrome أو Safari)، مش من جوه الواتساب أو الكاميرا.</p>
     <div class="msg" id="regMsg"></div>
   </div>
   <div class="card center" id="stQR" hidden>
@@ -262,30 +239,7 @@ body{padding-top:env(safe-area-inset-top)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
-var API = 'https://script.google.com/macros/s/AKfycbzi9vlkN-opqKWmr2-xVLohEOfBJUnk1akkhXipKWifXF34uOcNhUZlPmiDHH9xn3GZ6A/exec';
-function gsRun() {
-  var ok = null, fail = null, o = {
-    withSuccessHandler: function (f) { ok = f; return p; },
-    withFailureHandler: function (f) { fail = f; return p; }
-  };
-  var p = new Proxy(o, { get: function (t, n) {
-    if (n in t) return t[n];
-    return function () {
-      var args = Array.prototype.slice.call(arguments);
-      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: n, args: args }) })
-        .then(function (r) { return r.json(); })
-        .then(function (j) { if (j.err) { if (fail) fail(new Error(j.err)); } else if (ok) ok(j.r); })
-        .catch(function (e) { if (fail) fail(new Error('النت ضعيف — جرّب تاني')); });
-    };
-  } });
-  return p;
-}
-var google = { script: {} };
-Object.defineProperty(google.script, 'run', { get: gsRun });
-</script>
-<script>
-var MODE = 'pick', WIN = 30000, CFGD = false;
-try { var _r = localStorage.getItem('tm_role'); if (['staff', 'admin', 'office'].indexOf(_r) >= 0) MODE = _r; } catch (e) {}
+var MODE = '<?= mode ?>', WIN = 30000, CFGD = false;
 function $(id) { return document.getElementById(id); }
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -295,18 +249,8 @@ function sig(key, s) {
   return (a >>> 0).toString(36) + (b >>> 0).toString(36);
 }
 function toEn(s) { return String(s).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
-function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
-function bad_(m) { return /غلط|موقوف|مربوط/.test(String(m)); }
 function devId() { var d = ls('tm_dev'); if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); ls('tm_dev', d); } return d; }
 function mmss(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-
-if (MODE === 'pick') {
-  $('vPick').hidden = false; $('ttl').textContent = 'التمام';
-  Array.prototype.forEach.call(document.querySelectorAll('.pick'), function (b) { b.onclick = function () { ls('tm_role', b.dataset.role); location.reload(); }; });
-} else {
-  $('swR').hidden = false;
-  $('swR').onclick = function () { if ($('swR').dataset.c !== '1') { $('swR').dataset.c = '1'; $('swR').textContent = 'متأكد؟'; return; } ['tm_role', 'tm_sp', 'tm_op', 'tm_ap', 'tm_as'].forEach(lsDel); location.reload(); };
-}
 
 /* ================= الطالب ================= */
 if (MODE === 'student') {
@@ -337,7 +281,7 @@ if (MODE === 'student') {
     var nid = toEn($('nid').value).replace(/\D/g, ''); $('regMsg').textContent = 'لحظة…';
     google.script.run.withSuccessHandler(function (r) {
       if (!r.ok) { $('regMsg').textContent = '❌ ' + r.msg; return; }
-      ls('tm_me', JSON.stringify({ nid: nid, key: r.key, name: r.name })); showQR(nid, r.key, r.name);
+      ls('tm_me', JSON.stringify({ nid: nid, key: r.key, name: r.name })); showQR(nid, r.key, r.name); if (r.moved) $('regMsg').textContent = '✅ اتنقل رقمك للموبايل ده';
     }).withFailureHandler(function () { $('regMsg').textContent = '❌ النت ضعيف، جرّب تاني'; }).studentRegister(nid, dev);
   };
 }
@@ -432,12 +376,11 @@ if (MODE === 'staff') {
     SN = $('sfName').value.trim(); SP = toEn($('sfPin').value); $('sfMsg').textContent = 'لحظة…';
     try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
     google.script.run.withSuccessHandler(function (r) {
-      ls('tm_sn', SN); ls('tm_sp', SP); $('sfLogin').hidden = true; $('sfMain').hidden = false; $('sfCnt').textContent = r.count;
+      ls('tm_sn', SN); $('sfLogin').hidden = true; $('sfMain').hidden = false; $('sfCnt').textContent = r.count;
       NEEDLOC = r.requireLoc; PHOTOS = r.photos; CANOPEN = !!r.canOpen; OPEN = r.open; DEADLINE = Date.now() + r.left; course(r.course);
       startLoc(); refreshGate(); setInterval(poll, 8000);
-    }).withFailureHandler(function (e) { SN = ''; if (bad_(e.message)) lsDel('tm_sp'); $('sfMsg').textContent = '❌ ' + e.message; }).staffLogin(SN, SP, DEV);
+    }).withFailureHandler(function (e) { SN = ''; $('sfMsg').textContent = '❌ ' + e.message; }).staffLogin(SN, SP, DEV);
   };
-  if (ls('tm_sn') && ls('tm_sp')) { $('sfPin').value = ls('tm_sp'); $('sfBtn').onclick(); }
 }
 
 /* ================= موظفة المنظومة ================= */
@@ -477,10 +420,9 @@ if (MODE === 'office') {
   }
   $('ofBtn').onclick = function () {
     ON = $('ofName').value.trim(); OP = toEn($('ofPin').value); $('ofMsg').textContent = 'لحظة…';
-    google.script.run.withSuccessHandler(function () { ls('tm_on', ON); ls('tm_op', OP); $('ofLogin').hidden = true; $('ofMain').hidden = false; oload(); })
-      .withFailureHandler(function (e) { if (bad_(e.message)) lsDel('tm_op'); $('ofMsg').textContent = '❌ ' + e.message; }).officeLogin(ON, OP, ODEV);
+    google.script.run.withSuccessHandler(function () { ls('tm_on', ON); $('ofLogin').hidden = true; $('ofMain').hidden = false; oload(); })
+      .withFailureHandler(function (e) { $('ofMsg').textContent = '❌ ' + e.message; }).officeLogin(ON, OP, ODEV);
   };
-  if (ls('tm_on') && ls('tm_op')) { $('ofPin').value = ls('tm_op'); $('ofBtn').onclick(); }
   $('ofD').onchange = oload;
   Array.prototype.forEach.call(document.querySelectorAll('[data-of]'), function (b) { b.onclick = function () { OF = b.dataset.of; if (OD) orender(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-os]'), function (b) { b.onclick = function () { OS = b.dataset.os; if (OD) orender(); }; });
@@ -495,7 +437,7 @@ if (MODE === 'admin') {
     var r = google.script.run.withSuccessHandler(function (x) { if (ok) ok(x); }).withFailureHandler(function (e) { toast('❌ ' + e.message, 1); });
     r[fn].apply(r, [AP].concat(args || []));
   }
-  function apply(s) { S = s; DEADLINE = Date.now() + s.session.left; render(); try { localStorage.setItem('tm_as', JSON.stringify(s)); } catch (e) {} }
+  function apply(s) { S = s; DEADLINE = Date.now() + s.session.left; render(); }
   function render() {
     var l = S.list, p = l.filter(function (x) { return x.a; }).length, xx = l.filter(function (x) { return !x.a && x.exc; }).length;
     $('aP').textContent = p; $('aX').textContent = xx; $('aA').textContent = l.length - p - xx; $('aT').textContent = l.length;
@@ -608,28 +550,32 @@ if (MODE === 'admin') {
     });
     if (!box.children.length) box.innerHTML = '<p class="note">مفيش حالات</p>';
   }
+  function histRender(h) {
+    var t = '<p><b>' + esc(h.n) + '</b> — ' + esc(h.g) + (h.c ? ' — ' + esc(h.c) : '') + ' — حضر ' + h.present + ' من ' + h.total + ' يوم' + (h.bound ? ' — 📱 مربوط بموبايل' : ' — لسه مش مربوط') + '</p><p class="note">لتعديل يوم: اضغط الزرار مرتين. كل تعديل بيتسجّل في التنبيهات.</p><table class="hist"><tr><th>اليوم</th><th>الحالة</th><th>الساعة</th><th>سجّله</th><th></th><th>تعديل</th></tr>';
+    h.rows.slice().reverse().forEach(function (r) {
+      var on = r.st === 'حاضر';
+      t += '<tr><td>' + esc(r.d) + '</td><td class="' + (on ? 'p' : '') + '">' + esc(r.st) + '</td><td>' + esc(r.t) + '</td><td>' + esc(r.by) + (r.how && r.how !== 'QR' ? ' (' + esc(r.how) + ')' : '') + '</td><td>' + (r.photo ? '<a target="_blank" href="' + esc(r.photo) + '">📷</a>' : '') + (r.note ? '<small>' + esc(r.note) + '</small>' : '') + '</td><td><button class="sm ' + (on ? 'red' : '') + '" data-hd="' + esc(r.d) + '" data-hp="' + (on ? '0' : '1') + '">' + (on ? '✖ غياب' : '✔ حاضر') + '</button></td></tr>';
+    });
+    $('hOut').innerHTML = t + '</table>';
+    Array.prototype.forEach.call($('hOut').querySelectorAll('[data-hd]'), function (b) {
+      b.onclick = function () {
+        if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'متأكد؟'; return; }
+        b.disabled = true; b.textContent = '⏳';
+        call('setAttendance', [h.id, b.dataset.hd, b.dataset.hp === '1'], function (h2) { histRender(h2); toast('✅ اتعدّل يوم ' + b.dataset.hd); load(); });
+        setTimeout(function () { b.disabled = false; }, 8000);
+      };
+    });
+  }
   function hist() {
     $('hOut').innerHTML = '<p class="note">بيحمّل…</p>';
-    call('studentHistory', [toEn($('hN').value)], function (h) {
-      var t = '<p><b>' + esc(h.n) + '</b> — ' + esc(h.g) + (h.c ? ' — ' + esc(h.c) : '') + ' — حضر ' + h.present + ' من ' + h.total + ' يوم' + (h.bound ? ' — 📱 مربوط بموبايل' : ' — لسه مش مربوط') + '</p><table class="hist"><tr><th>اليوم</th><th>الحالة</th><th>الساعة</th><th>سجّله</th><th></th></tr>';
-      h.rows.slice().reverse().forEach(function (r) {
-        t += '<tr><td>' + esc(r.d) + '</td><td class="' + (r.st === 'حاضر' ? 'p' : '') + '">' + esc(r.st) + '</td><td>' + esc(r.t) + '</td><td>' + esc(r.by) + (r.how && r.how !== 'QR' ? ' (' + esc(r.how) + ')' : '') + '</td><td>' + (r.photo ? '<a target="_blank" href="' + esc(r.photo) + '">📷</a>' : '') + (r.note ? '<small>' + esc(r.note) + '</small>' : '') + '</td></tr>';
-      });
-      $('hOut').innerHTML = t + '</table>';
-    });
+    call('studentHistory', [toEn($('hN').value)], histRender);
   }
   function load() { call('adminState', [], function (s) { $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; apply(s); }); }
   $('adBtn').onclick = function () {
     AP = toEn($('adPin').value);
-    $('adMsg').textContent = 'لحظة…';
-    google.script.run.withSuccessHandler(function (s) { ls('tm_ap', AP); $('adMsg').textContent = ''; $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; apply(s); setInterval(load, 10000); })
-      .withFailureHandler(function (e) { if (bad_(e.message)) lsDel('tm_ap'); $('adMsg').textContent = '❌ ' + e.message; }).adminState(AP);
+    google.script.run.withSuccessHandler(function (s) { $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; apply(s); setInterval(load, 10000); })
+      .withFailureHandler(function (e) { $('adMsg').textContent = '❌ ' + e.message; }).adminState(AP);
   };
-  if (ls('tm_ap')) {
-    $('adPin').value = ls('tm_ap');
-    try { var c0 = JSON.parse(ls('tm_as') || 'null'); if (c0 && c0.session) { c0.session.open = false; c0.session.left = 0; $('adLogin').hidden = true; $('adPanel').hidden = false; $('tabs').hidden = false; S = c0; DEADLINE = 0; render(); toast('⏳ بيحدّث…'); } } catch (e) {}
-    $('adBtn').onclick();
-  }
   setInterval(function () { if (S) renderSess(); }, 1000);
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
     b.onclick = function () {
@@ -691,7 +637,7 @@ if (MODE === 'admin') {
   $('unB').onclick = function () { call('unbindStudent', [toEn($('unN').value)], function (s) { apply(s); $('unN').value = ''; toast('✅ الطالب يقدر يسجّل من موبايل جديد'); }); };
   $('rsB').onclick = function () { $('rsY').hidden = false; };
   $('rsY').onclick = function () { $('rsY').hidden = true; call('resetAllStudents', [], function (s) { apply(s); toast('✅ اتمسح ربط كل الموبايلات'); }); };
-  $('npB').onclick = function () { var n = toEn($('npin').value); call('changeAdminPin', [n], function () { AP = n; ls('tm_ap', n); $('npin').value = ''; toast('✅ كلمة السر اتغيّرت'); }); };
+  $('npB').onclick = function () { var n = toEn($('npin').value); call('changeAdminPin', [n], function () { AP = n; $('npin').value = ''; toast('✅ كلمة السر اتغيّرت'); }); };
 }
 </script>
 </body>
