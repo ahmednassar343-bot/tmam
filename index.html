@@ -127,11 +127,20 @@ body{padding-top:env(safe-area-inset-top)}
   </div>
   <div id="ofMain" hidden>
     <div class="card">
+      <label style="margin-top:0">الدورة</label><select id="ofC"><option value="">الدورة الحالية</option></select>
+      <label>اليوم</label>
       <input type="date" id="ofD">
       <div class="row" style="margin-top:8px"><button class="alt sm" data-of="حاضر">الحاضرين</button><button class="alt sm" data-of="غائب">الغايبين</button><button class="alt sm" data-of="حالة خاصة">حالات خاصة</button><button class="alt sm" data-of="all">الكل</button></div>
       <div class="row" style="margin-top:8px"><button class="alt sm" data-os="n">ترتيب بالاسم</button><button class="alt sm" data-os="id">ترتيب بالرقم القومي</button></div>
       <div class="stats" style="margin-top:10px"><div><b id="ofDone">0</b>اتدخّل</div><div><b id="ofLeft">0</b>فاضل</div></div>
       <p class="note" id="ofInfo"></p>
+      <button id="ofCp">📋 نسخ أرقام الحاضرين (للتعليم التلقائي في منظومة الجامعة)</button>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:bold;color:#3d4a2a">⚙️ تركيب زرار «تعليم التمام» — مرة واحدة بس</summary>
+        <ol style="font-size:14px;line-height:1.9;margin:8px 0">
+          <li>في Chrome دوسي <b>Ctrl+Shift+B</b> علشان يظهر شريط المفضلة.</li>
+          <li>اسحبي الزرار الأخضر ده بالماوس وحطيه في الشريط: <a href="javascript:(function()%7Bvar%20t%3Dprompt('%D8%A7%D9%84%D8%B2%D9%82%20%D8%A3%D8%B1%D9%82%D8%A7%D9%85%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B6%D8%B1%D9%8A%D9%86%20%D9%87%D9%86%D8%A7%20(%D9%85%D9%86%20%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%D8%A7%D9%84%D8%AA%D9%85%D8%A7%D9%85)%3A')%3Bif(t%3D%3Dnull)return%3Bvar%20map%3D%7B'%D9%A0'%3A'0'%2C'%D9%A1'%3A'1'%2C'%D9%A2'%3A'2'%2C'%D9%A3'%3A'3'%2C'%D9%A4'%3A'4'%2C'%D9%A5'%3A'5'%2C'%D9%A6'%3A'6'%2C'%D9%A7'%3A'7'%2C'%D9%A8'%3A'8'%2C'%D9%A9'%3A'9'%7D%3Bfunction%20en(s)%7Breturn%20String(s).replace(%2F%5B%D9%A0-%D9%A9%5D%2Fg%2Cfunction(d)%7Breturn%20map%5Bd%5D%3B%7D)%3B%7Dvar%20want%3D%7B%7D%2Cn%3D0%3B(en(t).match(%2F%5Cd%7B14%7D%2Fg)%7C%7C%5B%5D).forEach(function(x)%7Bif(!want%5Bx%5D)%7Bwant%5Bx%5D%3D1%3Bn%2B%2B%3B%7D%7D)%3Bif(!n)%7Balert('%D9%85%D9%81%D9%8A%D8%B4%20%D8%A3%D8%B1%D9%82%D8%A7%D9%85%20%D9%82%D9%88%D9%85%D9%8A%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D9%84%D9%8A%20%D8%A7%D8%AA%D9%84%D8%B2%D9%82')%3Breturn%3B%7Dvar%20seen%3D%7B%7D%2Con%3D0%2Coff%3D0%2Crows%3D0%3Bvar%20trs%3Ddocument.querySelectorAll('tr')%3Bfor(var%20i%3D0%3Bi%3Ctrs.length%3Bi%2B%2B)%7Bvar%20tr%3Dtrs%5Bi%5D%2Ccb%3Dtr.querySelector('input%5Btype%3Dcheckbox%5D')%3Bif(!cb)continue%3Bvar%20m%3Den(tr.textContent).match(%2F%5Cd%7B14%7D%2F)%3Bif(!m)continue%3Brows%2B%2B%3Bvar%20id%3Dm%5B0%5D%2Cshould%3D!!want%5Bid%5D%3Bif(should)seen%5Bid%5D%3D1%3Bif(cb.checked!%3D%3Dshould)%7Bcb.click()%3Bif(cb.checked!%3D%3Dshould)%7Bcb.checked%3Dshould%3Bcb.dispatchEvent(new%20Event('change'%2C%7Bbubbles%3Atrue%7D))%3B%7D%7Dif(should)on%2B%2B%3Belse%20off%2B%2B%3B%7Dvar%20miss%3DObject.keys(want).filter(function(x)%7Breturn!seen%5Bx%5D%3B%7D)%3Balert('%E2%9C%85%20%D8%A7%D8%AA%D8%B9%D9%84%D9%91%D9%85%20%D8%AD%D8%A7%D8%B6%D8%B1%3A%20'%2Bon%2B'%5Cn%E2%AC%9C%20%D8%BA%D9%8A%D8%A7%D8%A8%20(%D9%85%D9%86%20%D8%BA%D9%8A%D8%B1%20%D8%B9%D9%84%D8%A7%D9%85%D8%A9)%3A%20'%2Boff%2B'%5Cn%D8%B9%D8%AF%D8%AF%20%D8%A7%D9%84%D8%B7%D9%84%D8%A8%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9%3A%20'%2Brows%2B(miss.length%3F'%5Cn%5Cn%E2%9A%A0%EF%B8%8F%20'%2Bmiss.length%2B'%20%D8%B1%D9%82%D9%85%20%D9%85%D8%B4%20%D9%85%D9%88%D8%AC%D9%88%D8%AF%D9%8A%D9%86%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9%20%D8%AF%D9%8A%3A%5Cn'%2Bmiss.slice(0%2C15).join('%5Cn')%2B(miss.length%3E15%3F'%5Cn...'%3A'')%3A'')%2B'%5Cn%5Cn%D8%B1%D8%A7%D8%AC%D8%B9%D9%8A%20%D9%88%D8%A8%D8%B9%D8%AF%D9%8A%D9%86%20%D8%A7%D8%B6%D8%BA%D8%B7%D9%8A%20%C2%AB%D8%AA%D8%A7%D9%83%D9%8A%D8%AF%20%D8%AD%D8%B6%D9%88%D8%B1%20%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D8%A8%C2%BB%20%D8%A8%D9%86%D9%81%D8%B3%D9%83.')%3B%7D)()%3B" onclick="alert('اسحبيني بالماوس لشريط المفضلة فوق — متضغطيش عليّا هنا');return false;" style="display:inline-block;background:#1f8a4c;color:#fff;padding:4px 14px;border-radius:10px;text-decoration:none;font-weight:bold">✔ تعليم التمام</a></li>
+          <li>في منظومة الجامعة: افتحي صفحة <b>غياب وحضور الطلاب</b> واعرضي الكشف ← اضغطي <b>«تعليم التمام»</b> اللي في الشريط ← الزقي الأرقام ← راجعي واضغطي <b>تأكيد حضور الطلاب</b> بنفسك.</li>
+        </ol></details>
       <button id="ofX" class="alt">⬇️ تحميل ملف Excel للمنظومة (التاريخ، الاسم، الرقم القومي، التمام)</button>
       <p class="note" style="text-align:center">تقدري تدخّلي بالطريقة اليدوية تحت، أو تنزّلي الملف وترفعيه على منظومة الجامعة — اختاري الأنسب.</p>
     </div>
@@ -451,14 +460,17 @@ if (MODE === 'office') {
   function oload() {
     $('ofInfo').textContent = 'بيحمّل…';
     google.script.run.withSuccessHandler(function (r) { OD = r;
+      var sel = $('ofC'), keep = r.course; sel.innerHTML = '';
+      (r.courses || []).forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n + (n === r.current ? ' (الحالية)' : ''); sel.appendChild(o); });
+      sel.value = keep;
       var np = r.list.filter(function (x) { return x.st === 'حاضر'; }).length, na = r.list.filter(function (x) { return x.st === 'غائب'; }).length;
       OF = np <= na ? 'حاضر' : 'غائب'; OAUTO = 'الأسهل النهارده: علّمي على ' + (OF === 'حاضر' ? 'الحاضرين' : 'الغايبين') + ' (' + Math.min(np, na) + ' بس)'; orender(); }).withFailureHandler(function (e) { $('ofInfo').textContent = '❌ ' + e.message; })
-      .officeDay(ON, OP, ODEV, $('ofD').value);
+      .officeDay(ON, OP, ODEV, $('ofD').value, $('ofC').value);
   }
   function copyTxt(t, b) {
     var ok = function () { b.textContent = '✓ اتنسخ'; setTimeout(function () { b.textContent = 'نسخ'; }, 1500); };
     try { navigator.clipboard.writeText(t).then(ok, function () { fallback(); }); } catch (e) { fallback(); }
-    function fallback() { var i = document.createElement('input'); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); ok(); } catch (e) {} i.remove(); }
+    function fallback() { var i = document.createElement('textarea'); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); ok(); } catch (e) {} i.remove(); }
   }
   function oxport() {
     if (!OD) return;
@@ -466,15 +478,15 @@ if (MODE === 'office') {
     function go() {
       try {
         var L = OD.list.slice().sort(function (a, c) { return a.n.localeCompare(c.n, 'ar'); });
-        var rows = [['م', 'التاريخ', 'الاسم', 'الرقم القومي', 'التمام']];
-        L.forEach(function (x, i) { rows.push([i + 1, OD.d, x.n, String(x.id), x.st + (x.exc ? ' — ' + x.exc : '')]); });
+        var rows = [['م', 'التاريخ', 'الاسم', 'الرقم القومي', 'التمام', 'الدورة']];
+        L.forEach(function (x, i) { rows.push([i + 1, OD.d, x.n, String(x.id), x.st + (x.exc ? ' — ' + x.exc : ''), OD.course || '']); });
         var ws = XLSX.utils.aoa_to_sheet(rows);
         for (var r = 1; r < rows.length; r++) { var a = XLSX.utils.encode_cell({ r: r, c: 3 }); ws[a] = { t: 's', v: String(rows[r][3]) }; }
         ws['!cols'] = [{ wch: 5 }, { wch: 12 }, { wch: 34 }, { wch: 18 }, { wch: 22 }];
         ws['!views'] = [{ RTL: true }];
         var wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
         XLSX.utils.book_append_sheet(wb, ws, 'التمام');
-        XLSX.writeFile(wb, 'تمام_' + OD.d + '.xlsx');
+        XLSX.writeFile(wb, 'تمام_' + (OD.course || '') + '_' + OD.d + '.xlsx');
         var np = L.filter(function (x) { return x.st === 'حاضر'; }).length;
         b.textContent = '✅ اتنزّل الملف — حاضر ' + np + ' من ' + L.length;
       } catch (e) { b.textContent = '❌ ' + e.message; }
@@ -486,12 +498,21 @@ if (MODE === 'office') {
     document.head.appendChild(s);
   }
   $('ofX').onclick = oxport;
+  $('ofCp').onclick = function () {
+    if (!OD) return;
+    var ids = OD.list.filter(function (x) { return x.st === 'حاضر'; }).map(function (x) { return x.id; });
+    var b = $('ofCp');
+    if (!ids.length) { b.textContent = '⚠️ مفيش حاضرين في اليوم ده'; return; }
+    copyTxt(ids.join('\n'), { set textContent(v) {} });
+    b.textContent = '✅ اتنسخ ' + ids.length + ' رقم — روحي منظومة الجامعة واضغطي «تعليم التمام»';
+    setTimeout(function () { b.textContent = '📋 نسخ أرقام الحاضرين (للتعليم التلقائي في منظومة الجامعة)'; }, 6000);
+  };
   function orender() {
     var L = OD.list.filter(function (x) { return OF === 'all' || x.st === OF; }).slice();
     L.sort(function (a, b) { return OS === 'id' ? (a.id < b.id ? -1 : 1) : a.n.localeCompare(b.n, 'ar'); });
     var done = L.filter(function (x) { return x.done; }).length;
     $('ofDone').textContent = done; $('ofLeft').textContent = L.length - done;
-    $('ofInfo').textContent = '💡 ' + OAUTO + ' — يوم ' + OD.d + ' — معروض: ' + (OF === 'all' ? 'الكل' : OF) + ' (' + L.length + ')';
+    $('ofInfo').textContent = '💡 ' + OAUTO + ' — ' + (OD.course || '') + ' — يوم ' + OD.d + ' — معروض: ' + (OF === 'all' ? 'الكل' : OF) + ' (' + L.length + ')';
     var box = $('ofList'); box.innerHTML = '';
     L.forEach(function (x) {
       var d = document.createElement('div'); d.className = 'li' + (x.done ? ' done' : '');
@@ -510,6 +531,7 @@ if (MODE === 'office') {
   };
   if (ls('tm_on') && ls('tm_op')) { $('ofPin').value = ls('tm_op'); $('ofBtn').onclick(); }
   $('ofD').onchange = oload;
+  $('ofC').onchange = oload;
   Array.prototype.forEach.call(document.querySelectorAll('[data-of]'), function (b) { b.onclick = function () { OF = b.dataset.of; if (OD) orender(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-os]'), function (b) { b.onclick = function () { OS = b.dataset.os; if (OD) orender(); }; });
 }
