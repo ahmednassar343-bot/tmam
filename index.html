@@ -132,6 +132,8 @@ body{padding-top:env(safe-area-inset-top)}
       <div class="row" style="margin-top:8px"><button class="alt sm" data-os="n">ترتيب بالاسم</button><button class="alt sm" data-os="id">ترتيب بالرقم القومي</button></div>
       <div class="stats" style="margin-top:10px"><div><b id="ofDone">0</b>اتدخّل</div><div><b id="ofLeft">0</b>فاضل</div></div>
       <p class="note" id="ofInfo"></p>
+      <button id="ofX" class="alt">⬇️ تحميل ملف Excel للمنظومة (التاريخ، الاسم، الرقم القومي، التمام)</button>
+      <p class="note" style="text-align:center">تقدري تدخّلي بالطريقة اليدوية تحت، أو تنزّلي الملف وترفعيه على منظومة الجامعة — اختاري الأنسب.</p>
     </div>
     <div class="card"><div id="ofList"></div></div>
   </div>
@@ -458,6 +460,32 @@ if (MODE === 'office') {
     try { navigator.clipboard.writeText(t).then(ok, function () { fallback(); }); } catch (e) { fallback(); }
     function fallback() { var i = document.createElement('input'); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); ok(); } catch (e) {} i.remove(); }
   }
+  function oxport() {
+    if (!OD) return;
+    var b = $('ofX'); b.disabled = true; b.textContent = '⏳ بيجهّز الملف…';
+    function go() {
+      try {
+        var L = OD.list.slice().sort(function (a, c) { return a.n.localeCompare(c.n, 'ar'); });
+        var rows = [['م', 'التاريخ', 'الاسم', 'الرقم القومي', 'التمام']];
+        L.forEach(function (x, i) { rows.push([i + 1, OD.d, x.n, String(x.id), x.st + (x.exc ? ' — ' + x.exc : '')]); });
+        var ws = XLSX.utils.aoa_to_sheet(rows);
+        for (var r = 1; r < rows.length; r++) { var a = XLSX.utils.encode_cell({ r: r, c: 3 }); ws[a] = { t: 's', v: String(rows[r][3]) }; }
+        ws['!cols'] = [{ wch: 5 }, { wch: 12 }, { wch: 34 }, { wch: 18 }, { wch: 22 }];
+        ws['!views'] = [{ RTL: true }];
+        var wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+        XLSX.utils.book_append_sheet(wb, ws, 'التمام');
+        XLSX.writeFile(wb, 'تمام_' + OD.d + '.xlsx');
+        var np = L.filter(function (x) { return x.st === 'حاضر'; }).length;
+        b.textContent = '✅ اتنزّل الملف — حاضر ' + np + ' من ' + L.length;
+      } catch (e) { b.textContent = '❌ ' + e.message; }
+      setTimeout(function () { b.disabled = false; b.textContent = '⬇️ تحميل ملف Excel للمنظومة (التاريخ، الاسم، الرقم القومي، التمام)'; }, 5000);
+    }
+    if (window.XLSX) return go();
+    var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = go; s.onerror = function () { b.disabled = false; b.textContent = '❌ النت ضعيف — جرّبي تاني'; };
+    document.head.appendChild(s);
+  }
+  $('ofX').onclick = oxport;
   function orender() {
     var L = OD.list.filter(function (x) { return OF === 'all' || x.st === OF; }).slice();
     L.sort(function (a, b) { return OS === 'id' ? (a.id < b.id ? -1 : 1) : a.n.localeCompare(b.n, 'ar'); });
