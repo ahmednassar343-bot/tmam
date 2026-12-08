@@ -625,6 +625,9 @@ if (MODE === 'admin') {
       d.innerHTML = '<div class="n">' + esc(c.n) + '<small>' + c.count + ' طالب</small></div>';
       if (c.n === S.course) d.innerHTML += '<span class="pill pOk">الحالية</span>';
       else { var b = document.createElement('button'); b.className = 'alt sm'; b.textContent = 'تشغيلها'; b.onclick = function () { call('setCourse', [c.n], function (s) { apply(s); toast('✅ الدورة الحالية: ' + c.n); }); }; d.appendChild(b); }
+      var e = document.createElement('button'); e.className = 'alt sm'; e.textContent = '✏️ الاسم';
+      e.onclick = function () { var nn = prompt('الاسم الجديد للدورة:', c.n); if (nn == null) return; nn = nn.trim(); if (!nn || nn === c.n) return; call('renameCourse', [c.n, nn], function (s) { apply(s); toast('✅ اسم الدورة بقى: ' + nn); }); };
+      d.appendChild(e);
       box.appendChild(d);
     });
     if (!S.courses.length) box.innerHTML = '<p class="note">⚠️ مفيش دورات — اعمل أول دورة من تحت</p>';
